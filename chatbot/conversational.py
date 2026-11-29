@@ -78,8 +78,8 @@ IDENTITY_PATTERNS = [
 
 SMALLTALK_PATTERNS = [
     r"\bhow (are|r) (you|u)\b",
-    r"\bkaise ho\b",
-    r"\bkaisa hai\b",
+    r"^(aap|tum|bhai|bro)?\s*(kaise|kaisa)\s*(ho|hai|hain)\??$",
+    r"\b(aap|tum)\s+(kaise|kaisa)\s+(ho|hai)\b",
     r"\bkya haal\b",
     r"\bkya chal raha hai\b",
     r"\bkya chal rha h\b",

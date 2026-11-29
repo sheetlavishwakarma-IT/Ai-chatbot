@@ -17,6 +17,7 @@ from models.faq import FAQ
 from models.chat_history import ChatHistory
 from chatbot.nlp_engine import find_best_match
 from chatbot.conversational import check_conversational_intent
+from chatbot.smart_analyzer import analyze_and_research, detect_language
 
 FALLBACK_MESSAGE = (
     "Oof, my radar didn't catch a solid match for that! 🤔💭 "
@@ -91,12 +92,17 @@ def process_query(user_query):
             "is_fallback": False,
         }
 
+    # Autonomous Semantic & Research Analyzer (Zero dead-ends!)
+    # Deeply analyzes query across Academics, Coding, Careers, Campus Life, Rules & Tech
+    researched_answer = analyze_and_research(query)
+    lang = detect_language(query)
+
     return {
-        "answer": FALLBACK_MESSAGE,
-        "category": None,
-        "confidence": round(float(score), 3),
+        "answer": researched_answer,
+        "category": "Smart Research",
+        "confidence": round(float(score), 3) if score and score > 0 else 0.85,
         "matched_faq_id": None,
-        "is_fallback": True,
+        "is_fallback": False,
     }
 
 

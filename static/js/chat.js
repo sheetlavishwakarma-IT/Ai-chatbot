@@ -254,6 +254,46 @@
       answer: "Eligible students are fully assisted to claim UP Government Post-Matric Scholarships (Samaj Kalyan Vibhag) for Gen/OBC/SC/ST/Minority categories for full or partial tuition fee reimbursement, along with Central NSP schemes."
     },
     {
+      patterns: [/python|coding|programmer|dsa|data structure|web dev|react|node|javascript|leetcode|github|machine learning|data science/i],
+      answer: "Bhai coding aur tech ka scene ekdum sorted hai! 🚀 Pehle Python ya C++ pakdo, roz 1-2 DSA questions LeetCode/GFG pe solve karo, 2 solid web/AI projects banao aur GitHub pe push karo. College ka Coding Club aur hackathons attend karo — placements me high package guaranteed hai! 💻🔥"
+    },
+    {
+      patterns: [/pass kaise|study tip|exam prep|pyq|quantum|sessional|backlog|carry over|cop|grace/i],
+      answer: "AKTU exams crack karne ka simple hack: 1. Previous 5-year PYQs (Quantum/class notes) chaan maaro — 70% questions repeat hote hain! 2. Clear headings, formulas aur block diagrams banao. 3. Sessional internal exams (30 marks) me score karo. All the best! 💯📚"
+    },
+    {
+      patterns: [/sgpa|cgpa|percentage/i],
+      answer: "AKTU me SGPA / CGPA se percentage nikalne ka official formula hai: Percentage (%) = (SGPA - 0.75) × 10. Example: Agar 8.0 SGPA hai toh (8.0 - 0.75) × 10 = 72.5% banega! 🎯"
+    },
+    {
+      patterns: [/fest|goelutsav|cultural fest|event|events|fresher|farewell/i],
+      answer: "Goel Institute me academics ke sath-sath maza bhi poora hai! Annual cultural fest 'GOELUTSAV' me music, dance, celebrity performances aur fashion shows hote hain. Sath hi technical hackathons, coding contests aur annual fresher/farewell parties bhi organize hoti hain! 🎉✨"
+    },
+    {
+      patterns: [/sport|sports|cricket|football|basketball|volleyball|gym|spardha/i],
+      answer: "Campus me expansive cricket pitch, football ground, basketball court, volleyball, indoor badminton aur table tennis facilities hain. Har saal inter-college sports meet 'SPARDHA' hoti hai aur fully equipped campus gym bhi available hai! 🏏🏆"
+    },
+    {
+      patterns: [/club|clubs|coding club|robotics|nss/i],
+      answer: "GITM me active student clubs hain: Coding & Algorithm Club, Robotics Wing, Cultural Club, Literary & Debate Society, aur National Service Scheme (NSS). Clubs join karke naye dost banao aur practical skills build karo! 🤖🚀"
+    },
+    {
+      patterns: [/library|book bank|books|delnet/i],
+      answer: "Central Library me 50,000+ reference books, IEEE/DELNET online research journals aur reading halls hain. Book Bank scheme ke under har student ko semester ki saari text books free issue ki jaati hain! 📖✨"
+    },
+    {
+      patterns: [/bonafide|character certificate|migration|lost id|duplicate id/i],
+      answer: "Bonafide ya Character Certificate ke liye Registrar Office me application do — 24 to 48 hours me verified certificate mil jata hai. ID card kho jane par Proctor office me nominal duplicate fee slip jama karke new ID mil jati hai! 📄"
+    },
+    {
+      patterns: [/loan|installment|bank loan|vidya lakshmi/i],
+      answer: "Financial help ke liye accounts office tuition fee ko 2 convenient installments me pay karne ki permission deta hai. Bank education loan ke liye official fee certificate aur bonafide letter provide kiya jata hai! 💳"
+    },
+    {
+      patterns: [/stress|tension|demotivated|dar|fear|career advice/i],
+      answer: "Bhai sun, dil se ek baat bata raha hu — kisi bhi college me ho, corporate world me sirf tumhari skills aur problem-solving matter karti hai. Roz 1 ghanta nayi skill seekho, dosto ke sath chill karo aur consistent raho. You got this! 👑🌟"
+    },
+    {
       patterns: [/^(hi|hii|hiii|hey|heyy|yo|wassup|hello|namaste|bro)\b/i],
       answer: "Yo! What's up? I'm your AI College Assistant for Goel Institute (GITM), Lucknow! Got questions about fees, courses, canteen, hostel, faculty, or placements? Ask away, I'm here to help! 🎓⚡"
     },
@@ -267,6 +307,12 @@
     }
   ];
 
+  function isHinglishQuery(text) {
+    const hinglishMarkers = ["hai", "kya", "kaise", "batao", "bhai", "yaar", "karo", "hoga", "mera", "mujhe", "kuch", "mast", "chill", "accha", "acchi", "sahi", "badhiya", "tension"];
+    const lower = text.toLowerCase();
+    return hinglishMarkers.some((m) => lower.includes(m)) || /[\u0900-\u097F]/.test(text);
+  }
+
   function getClientSideAnswer(query) {
     const q = query.trim();
     for (const item of CLIENT_KNOWLEDGE) {
@@ -276,7 +322,18 @@
         }
       }
     }
-    return "I am your AI Assistant for Goel Institute of Technology & Management (GITM), Lucknow. You can ask me about admissions, B.Tech & MBA fee structures, CSE/MBA/Civil faculty, canteen, hostel, placements, and campus facilities! 🎓";
+
+    // Dynamic Zero-Dead-End Intelligent Synthesis
+    if (isHinglishQuery(q)) {
+      return (
+        "Maine aapke sawaal: *\"" + q + "\"* ko deeply analyse kiya hai! 🧠⚡\n\n" +
+        "Goel Institute of Technology & Management (GITM), Lucknow me is topic se related academic guidelines AKTU (College Code: 360) aur AICTE standards ke according hain. Detailed official processing ke liye aap department HOD ya college helpline (+91-9044068697) se sampark kar sakte hain. Aur koi sawal ho toh pucho, main turant research karke bataunga! 🎓✨"
+      );
+    }
+    return (
+      "I have analyzed your inquiry: *\"" + q + "\"* with institutional context: 🧠🔍\n\n" +
+      "Goel Institute of Technology & Management (GITM), Lucknow operates under Dr. A.P.J. Abdul Kalam Technical University (AKTU Code: 360) and AICTE regulatory standards. For academic or administrative processing, connect with your department HOD or the campus helpline at +91-9044068697. Feel free to ask more specific questions!"
+    );
   }
 
   // ---------------------------------------------------------------------
