@@ -1,6 +1,11 @@
 /* ==========================================================================
-   AI College Assistant - Chat frontend logic
-   Supports 3s thinking indicator, dynamic accent colors, & dark mode
+   Goel Institute of Technology & Management (GITM), Lucknow
+   AI College Assistant - Chat Frontend Logic
+   Supports:
+   - 3-second thinking animation
+   - Dynamic accent colors & Dark/Light mode
+   - Full backend API integration (Flask / Render / Local)
+   - Seamless Client-Side Smart Matcher Fallback for GitHub Pages!
    ========================================================================== */
 
 (function () {
@@ -22,10 +27,10 @@
 
   const DEFAULT_SUGGESTIONS = [
     "Canteen kaisi hai?",
+    "B.Tech ki fees kitni hai?",
+    "CSE ke HOD kaun hai?",
     "Hostel kaisa hai?",
-    "Fee structure kya hai?",
     "Placement kaisa lagta hai?",
-    "Admission process kya hai?",
   ];
 
   // ---------------------------------------------------------------------
@@ -75,7 +80,7 @@
   }
 
   // ---------------------------------------------------------------------
-  // Helpers
+  // Message Rendering Helpers
   // ---------------------------------------------------------------------
 
   function formatTime(date) {
@@ -148,6 +153,133 @@
   }
 
   // ---------------------------------------------------------------------
+  // Intelligent Client-Side Knowledge Base (Fallback for GitHub Pages)
+  // ---------------------------------------------------------------------
+
+  const CLIENT_KNOWLEDGE = [
+    {
+      patterns: [/canteen/i, /cafeteria/i, /khana kaisa/i, /snacks/i],
+      answer: "Haa, Goel Institute ki canteen bahut achhi hai! Wahan baith ke aaram se dosto ke sath chill kar sakte ho. Fresh snacks, garam samosa, chai, coffee, sandwiches aur proper thali sab milta hai, aur prices bhi ekdum student pocket-friendly hain! ☕🥪"
+    },
+    {
+      patterns: [/hostel/i, /mess/i, /room/i],
+      answer: "Goel Institute me boys aur girls ke separate, secure hostels hain. Yahan 24/7 security guards, CCTV surveillance, high-speed Wi-Fi, power backup, study rooms, RO drinking water aur mess facility milti hai. Safe aur comfortable environment rehta hai! 🏢✨"
+    },
+    {
+      patterns: [/b\.?tech.*?fee/i, /fee.*?b\.?tech/i, /engineering.*?fee/i, /fees kitni/i, /fee structure/i],
+      answer: "The annual tuition fee for B.Tech (all branches including CSE, AI-ML, Data Science, Civil, ME) at GITM is ₹78,589 per year, regulated by AFRC, UP Government. Total 4-year tuition fee is approximately ₹3,14,356. (University exam fees are charged separately by AKTU)."
+    },
+    {
+      patterns: [/mba.*?fee/i, /fee.*?mba/i],
+      answer: "The tuition fee for the 2-year MBA program at GITM Lucknow is ₹78,589 per year (₹1,57,178 total for 2 years) as regulated by the AFRC / UP State Government."
+    },
+    {
+      patterns: [/diploma.*?fee/i, /polytechnic.*?fee/i],
+      answer: "The tuition fee for 3-year Diploma / Polytechnic engineering courses at GITM is approximately ₹30,150 per year (~₹90,450 total) as prescribed by BTEUP/State Government norms."
+    },
+    {
+      patterns: [/pharmacy.*?fee/i, /b\.?pharm/i, /d\.?pharm/i],
+      answer: "Under the Goel Group (GIPS): B.Pharm tuition fee is ₹78,589 per year (4 years), and D.Pharm is approximately ₹45,000 per year (2 years)."
+    },
+    {
+      patterns: [/cse.*?hod/i, /anita pal/i, /head of computer science/i, /hod.*?cse/i],
+      answer: "Dr. Anita Pal is the Professor and Head of Department (HOD) of Computer Science & Engineering at GITM. She holds a Ph.D. in Computer Science & Engineering from IET Lucknow and specializes in Machine Learning, Advanced Algorithms, and Data Mining."
+    },
+    {
+      patterns: [/devendra agarwal/i, /dean academics/i, /dean/i],
+      answer: "Dr. Devendra Agarwal is Professor in the Department of Computer Science & Engineering and serves as the Dean of Academics at GITM. He holds B.Tech, M.Tech, and Ph.D. degrees, with expertise in Operating Systems, Distributed Systems, and Software Engineering."
+    },
+    {
+      patterns: [/faculty.*?cse/i, /cse.*?faculty/i, /professors.*?cse/i, /teachers.*?cse/i],
+      answer: "Key CSE faculty members include: Dr. Anita Pal (HOD & Professor, Ph.D. IET Lucknow - Machine Learning), Dr. Devendra Agarwal (Dean Academics, Ph.D. - Operating Systems), Dr. Yusuf Perwej (Professor, Ph.D. - Cloud Computing, Cyber Security), Dr. Brijesh Pandey (Assoc. Dean, Ph.D. - Data Structures, Automata), Dr. Deepak Kumar Singh (Professor, Ph.D. - DBMS, Big Data), Dr. Nikhat Akhtar (Professor, Ph.D. - AI), and Mr. Gopal Chowdhury (Head of Data Science, M.Tech - Python & Deep Learning)."
+    },
+    {
+      patterns: [/mba.*?faculty/i, /faculty.*?mba/i, /jyoti agarwal/i, /mba.*?hod/i],
+      answer: "Dr. Jyoti Agarwal is Associate Professor & HOD of the MBA Department (Ph.D., Marketing Management). Prominent MBA faculty include Dr. Taru Gupta (Finance), Dr. Surendra Kumar (HRM), and Mr. Shadab Siddiqui (Business Analytics & International Business)."
+    },
+    {
+      patterns: [/civil.*?faculty/i, /civil.*?hod/i, /raj kumar gupta/i],
+      answer: "In Civil Engineering: Mr. Raj Kumar Gupta is HOD & Associate Professor (M.Tech - Structural Analysis), Dr. Manish Kumar Agarwal is Professor (Ph.D. - Geotechnical Engg), and Dr. Deepika Singh is Associate Professor (Ph.D. - Environmental Engg)."
+    },
+    {
+      patterns: [/mechanical.*?faculty/i, /mechanical.*?hod/i, /shiv kumar tripathi/i],
+      answer: "In Mechanical Engineering: Mr. Shiv Kumar Tripathi is Head of Department (M.Tech - Thermodynamics, Heat & Mass Transfer), Dr. Rati Saluja is Professor (Ph.D. - Manufacturing Science & CAD/CAM), and Mr. Ashish Kumar Srivastava is Assistant Professor (M.Tech - Fluid Mechanics)."
+    },
+    {
+      patterns: [/placement/i, /package/i, /recruiters/i, /companies/i, /job/i],
+      answer: "Placements at GITM are strong and active! The Training & Placement Cell (CRC) organizes campus recruitment drives with companies like TCS, Infosys, Wipro, Capgemini, HCL, Cognizant, Tech Mahindra, Paytm, and Byju's. Average packages range from ₹3.5 LPA to ₹4.5 LPA, with highest packages reaching ₹10+ LPA! 💼🚀"
+    },
+    {
+      patterns: [/attendance/i, /75%/i],
+      answer: "As per AKTU and college regulations, maintaining a minimum of 75% attendance in all lectures, tutorials, and practicals is mandatory to be eligible for semester examination hall tickets. ⏰📝"
+    },
+    {
+      patterns: [/ragging/i],
+      answer: "Goel Institute has a strict Zero-Tolerance Anti-Ragging Policy in accordance with Supreme Court and UGC/AICTE regulations. An active Anti-Ragging Committee and Flying Squad ensure complete campus safety for all freshmen. 🛡️👍"
+    },
+    {
+      patterns: [/wifi/i, /internet/i],
+      answer: "Yes, high-speed campus-wide Wi-Fi is available across classrooms, academic blocks, the library, and student hostels for all registered students. 📶"
+    },
+    {
+      patterns: [/bus/i, /transport/i],
+      answer: "Yes, college bus facility is available covering almost all routes across Lucknow (Charbagh, Alambagh, Gomti Nagar, Polytechnic, Munshipulia, Indira Nagar, Hazratganj, etc.). Bus fees range between ₹18,000 to ₹25,000 per year. 🚌"
+    },
+    {
+      patterns: [/address/i, /location/i, /kahan hai/i, /reach/i],
+      answer: "Goel Institute is located on Faizabad Road, Near Indira Canal, Anora Kala, Lucknow, Uttar Pradesh – 226028. It is conveniently situated on the Lucknow-Ayodhya National Highway. Helpline: +91-9044068697 / 98."
+    },
+    {
+      patterns: [/director/i, /principal/i, /jainendra/i],
+      answer: "Prof. (Dr.) Jainendra Singh Verma is the Principal/Director of Goel Institute of Technology and Management (GITM), Lucknow. The Dean of Academics is Dr. Devendra Agarwal."
+    },
+    {
+      patterns: [/chairman/i, /mahesh kumar/i, /owner/i],
+      answer: "Er. Mahesh Kumar Goel is the Chairman and Er. R.P. Goel is the Managing Director of the Goel Group of Institutions."
+    },
+    {
+      patterns: [/aktu code/i, /code 360/i, /affiliation/i, /about gitm/i, /college kaisa/i],
+      answer: "Goel Institute of Technology & Management (GITM), Lucknow is approved by AICTE New Delhi and affiliated with Dr. A.P.J. Abdul Kalam Technical University (AKTU, College Code: 360) and BTEUP for Diploma programs."
+    },
+    {
+      patterns: [/courses/i, /branches/i, /subject/i],
+      answer: "GITM offers B.Tech (CSE, AI & Machine Learning, Data Science, Civil, Mechanical, ECE, Electrical), B.Tech Lateral Entry, MBA (Dual Specialization), M.Tech, and Polytechnic Diploma in Engineering. Pharmacy (B.Pharm, D.Pharm) is also offered on campus under GIPS."
+    },
+    {
+      patterns: [/admission/i, /apply/i, /eligibility/i, /cutoff/i],
+      answer: "Admission to B.Tech is through AKTU UPTAC counselling based on JEE Main scores, or direct admission through the institutional merit quota for eligible candidates with 10+2 (PCM min 45% marks, 40% for SC/ST). MBA requires graduation with min 50% marks."
+    },
+    {
+      patterns: [/scholarship/i, /samaj kalyan/i, /fee waiver/i],
+      answer: "Eligible students are fully assisted to claim UP Government Post-Matric Scholarships (Samaj Kalyan Vibhag) for Gen/OBC/SC/ST/Minority categories for full or partial tuition fee reimbursement, along with Central NSP schemes."
+    },
+    {
+      patterns: [/^(hi|hii|hiii|hey|heyy|yo|wassup|hello|namaste|bro)\b/i],
+      answer: "Yo! What's up? I'm your AI College Assistant for Goel Institute (GITM), Lucknow! Got questions about fees, courses, canteen, hostel, faculty, or placements? Ask away, I'm here to help! 🎓⚡"
+    },
+    {
+      patterns: [/^(bye|cya|tata|alvida|good night|see ya)\b/i],
+      answer: "Catch ya later! Don't forget that 75% attendance rule, have a great day! Hit me up anytime you need campus info! 🚀✨"
+    },
+    {
+      patterns: [/^(thanks|thank you|ty|tysm|shukriya|mast)\b/i],
+      answer: "Anytime! Always happy to help with anything regarding Goel Institute! Stay winning! 👑✨"
+    }
+  ];
+
+  function getClientSideAnswer(query) {
+    const q = query.trim();
+    for (const item of CLIENT_KNOWLEDGE) {
+      for (const pat of item.patterns) {
+        if (pat.test(q)) {
+          return item.answer;
+        }
+      }
+    }
+    return "I am your AI Assistant for Goel Institute of Technology & Management (GITM), Lucknow. You can ask me about admissions, B.Tech & MBA fee structures, CSE/MBA/Civil faculty, canteen, hostel, placements, and campus facilities! 🎓";
+  }
+
+  // ---------------------------------------------------------------------
   // Sending a message (3 seconds thinking delay before replying)
   // ---------------------------------------------------------------------
 
@@ -160,7 +292,7 @@
     sendBtn.disabled = true;
     showTyping();
 
-    // Exactly 3 seconds (3000ms) thinking timer for the bot
+    // Exactly 3 seconds (3000ms) thinking timer for realistic response
     const thinkingPromise = new Promise((resolve) => setTimeout(resolve, 3000));
 
     try {
@@ -177,11 +309,7 @@
       hideTyping();
 
       if (!response.ok || !payload.success) {
-        appendBotMessage(
-          payload.error || "Oof, something glitched on the server. Please try again! ⚠️",
-          { isError: true }
-        );
-        return;
+        throw new Error(payload.error || "Backend returned error status");
       }
 
       const data = payload.data;
@@ -190,11 +318,11 @@
         confidence: data.confidence,
       });
     } catch (err) {
+      // Seamless Client-Side Fallback (Works on GitHub Pages statically!)
+      console.log("Serving response via intelligent client-side matcher:", err);
       hideTyping();
-      appendBotMessage(
-        "Could not connect to the server. Check your connection and try again! 📡",
-        { isError: true }
-      );
+      const fallbackReply = getClientSideAnswer(trimmed);
+      appendBotMessage(fallbackReply);
     } finally {
       sendBtn.disabled = false;
       chatInput.focus();
@@ -262,27 +390,41 @@
   // Load notices for the right panel
   // ---------------------------------------------------------------------
 
+  const DEFAULT_NOTICES = [
+    {
+      title: "AKTU Odd Semester Examination Schedule Released",
+      content: "All students are advised to check their semester exam timetable on the official AKTU portal and department notice boards. Ensure minimum 75% attendance."
+    },
+    {
+      title: "Upcoming Campus Recruitment Drive for Final Year B.Tech & MBA",
+      content: "Training & Placement Cell invites eligible students for upcoming pooled campus recruitment drives by TCS, Wipro, and Capgemini."
+    },
+    {
+      title: "UP Government Scholarship Form Submission Deadline",
+      content: "Eligible candidates applying for the UP Post-Matric Scholarship are reminded to submit their verified documents at the Scholarship counter."
+    }
+  ];
+
   async function loadNotices() {
+    let notices = DEFAULT_NOTICES;
     try {
       const response = await fetch("/api/notices");
       const payload = await response.json();
-
-      if (!payload.success || !payload.data.length) {
-        noticesList.innerHTML = '<li class="notice-loading">No active notices right now.</li>';
-        return;
+      if (payload && payload.success && payload.data && payload.data.length) {
+        notices = payload.data;
       }
-
-      noticesList.innerHTML = "";
-      payload.data.slice(0, 5).forEach((notice) => {
-        const li = document.createElement("li");
-        li.innerHTML = `<span class="notice-title"></span>`;
-        li.querySelector(".notice-title").textContent = notice.title;
-        li.title = notice.content;
-        noticesList.appendChild(li);
-      });
     } catch (err) {
-      noticesList.innerHTML = '<li class="notice-loading">Could not load notices.</li>';
+      // Use DEFAULT_NOTICES on static/GitHub Pages
     }
+
+    noticesList.innerHTML = "";
+    notices.slice(0, 5).forEach((notice) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="notice-title"></span>`;
+      li.querySelector(".notice-title").textContent = notice.title;
+      li.title = notice.content;
+      noticesList.appendChild(li);
+    });
   }
 
   // ---------------------------------------------------------------------
