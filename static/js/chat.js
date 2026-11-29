@@ -123,10 +123,10 @@
     if (voiceGenderBtn && voiceGenderIcon && voiceGenderText) {
       if (voiceGender === "female") {
         voiceGenderIcon.textContent = "👩";
-        voiceGenderText.textContent = "Ladki (Female)";
+        voiceGenderText.textContent = "Indian Female (महिला)";
       } else {
         voiceGenderIcon.textContent = "👨";
-        voiceGenderText.textContent = "Ladka (Male)";
+        voiceGenderText.textContent = "Indian Male (पुरुष)";
       }
     }
   }
@@ -148,8 +148,8 @@
       localStorage.setItem("gitm_voice_gender", voiceGender);
       updateVoiceUI();
       const testMsg = voiceGender === "female" 
-        ? "Namaste! Ab main ladki ki aawaaz me bolungi." 
-        : "Hello dost! Ab main ladka ki aawaaz me bolunga.";
+        ? "नमस्ते! अब मैं इंडियन फीमेल (महिला) की आवाज़ में बोलूंगी।" 
+        : "नमस्ते दोस्त! अब मैं इंडियन मेल (पुरुष) की आवाज़ में बोलूंगा।";
       speakBotResponse(testMsg, true);
     });
   }
@@ -157,7 +157,7 @@
   updateVoiceUI();
 
   // ---------------------------------------------------------------------
-  // Text-To-Speech (TTS) Voice Engine
+  // Text-To-Speech (TTS) Voice Engine (Indian Female & Indian Male)
   // ---------------------------------------------------------------------
 
   function cleanTextForSpeech(text) {
@@ -167,30 +167,89 @@
       .replace(/\*(.*?)\*/g, "$1")
       .replace(/`([^`]+)`/g, "$1")
       .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+      .replace(/₹\s*([0-9,]+)/g, "$1 rupees ")
+      .replace(/₹/g, " rupees ")
+      .replace(/\bLPA\b/g, "Lakhs per annum")
+      .replace(/\bGITM\b/g, "G.I.T.M.")
+      .replace(/\bAKTU\b/g, "A.K.T.U.")
+      .replace(/\bCSE\b/g, "C.S.E.")
+      .replace(/\bHOD\b/g, "H.O.D.")
+      .replace(/\bB\.Tech\b/gi, "B Tech")
       .replace(/^[•\-\*]\s+/gm, "")
       .replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F700}-\u{1F77F}\u{1F780}-\u{1F7FF}\u{1F800}-\u{1F8FF}\u{1F900}-\u{1F9FF}\u{1FA00}-\u{1FA6F}\u{1FA70}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, "")
       .replace(/\s+/g, " ")
       .trim();
   }
 
-  function getBestVoice(gender) {
+  function isHindiContent(text) {
+    if (!text) return false;
+    return /[\u0900-\u097F]/.test(text) || /\b(hai|hain|kya|kaise|kaisa|kitni|kitna|batao|bhai|yaar|karo|hoga|mera|meri|mujhe|kuch|mast|chill|accha|acchi|sahi|badhiya|namaste|shukriya|shuru|fees|kharcha)\b/i.test(text);
+  }
+
+  function getBestIndianVoice(gender, text = "") {
     if (!window.speechSynthesis) return null;
     const voices = window.speechSynthesis.getVoices();
     if (!voices || !voices.length) return null;
 
-    const lowerGender = gender.toLowerCase();
-    const indianVoices = voices.filter(v => v.lang.includes("hi") || v.lang.includes("IN") || v.lang.includes("hindi"));
+    const lowerGender = (gender || "female").toLowerCase();
+    const hasHindi = isHindiContent(text);
+
+    // Identify Indian voices (hi-IN, en-IN, or Indian names/locales)
+    const indianVoices = voices.filter(v => {
+      const l = (v.lang || "").toLowerCase();
+      const n = (v.name || "").toLowerCase();
+      return (
+        l === "hi-in" || l === "en-in" || l.startsWith("hi") || l.includes("-in") ||
+        n.includes("hindi") || n.includes("india") || n.includes("swara") ||
+        n.includes("madhur") || n.includes("neerja") || n.includes("prabhat") ||
+        n.includes("heera") || n.includes("ravi") || n.includes("rishi") ||
+        n.includes("lekha") || n.includes("sangeeta") || n.includes("veena")
+      );
+    });
+
+    const femalePattern = /swara|neerja|heera|lekha|sangeeta|veena|geeta|kalpana|female|google हिन्दी/i;
+    const malePattern = /madhur|prabhat|ravi|rishi|nilay|male/i;
 
     if (lowerGender === "female") {
-      const femaleMatches = [...indianVoices, ...voices].filter(v => 
-        /swara|lekha|zira|female|karen|samantha|victoria|susan|veena|geeta|google हिन्दी|google uk english female/i.test(v.name)
-      );
-      if (femaleMatches.length) return femaleMatches[0];
+      // 1. If query is Hindi/Hinglish, prefer Hindi female voice
+      if (hasHindi) {
+        const hiFemale = indianVoices.find(v => (v.lang || "").toLowerCase().startsWith("hi") && femalePattern.test(v.name));
+        if (hiFemale) return hiFemale;
+        const anyHi = indianVoices.find(v => (v.lang || "").toLowerCase().startsWith("hi"));
+        if (anyHi) return anyHi;
+      }
+      // 2. Indian female voice
+      const inFemale = indianVoices.find(v => femalePattern.test(v.name));
+      if (inFemale) return inFemale;
+
+      // 3. Any Indian voice
+      if (indianVoices.length > 0) return indianVoices[0];
+
+      // 4. Any female voice fallback
+      const anyFemale = voices.find(v => /female|zira|samantha|karen|victoria/i.test(v.name));
+      if (anyFemale) return anyFemale;
     } else {
-      const maleMatches = [...indianVoices, ...voices].filter(v => 
-        /ravi|rishi|david|male|george|alex|daniel|oliver|fred|google uk english male/i.test(v.name)
-      );
-      if (maleMatches.length) return maleMatches[0];
+      // Male voice
+      // 1. If Hindi/Hinglish, prefer Hindi male voice
+      if (hasHindi) {
+        const hiMale = indianVoices.find(v => (v.lang || "").toLowerCase().startsWith("hi") && malePattern.test(v.name));
+        if (hiMale) return hiMale;
+        const anyHiMale = indianVoices.find(v => (v.lang || "").toLowerCase().startsWith("hi") && !femalePattern.test(v.name));
+        if (anyHiMale) return anyHiMale;
+      }
+      // 2. Indian male voice
+      const inMale = indianVoices.find(v => malePattern.test(v.name));
+      if (inMale) return inMale;
+
+      // 3. Any Indian voice that isn't female
+      const anyInMale = indianVoices.find(v => !femalePattern.test(v.name));
+      if (anyInMale) return anyInMale;
+
+      if (indianVoices.length > 0) return indianVoices[0];
+
+      // 4. Any male voice fallback
+      const anyMale = voices.find(v => /male|david|george|alex|daniel/i.test(v.name));
+      if (anyMale) return anyMale;
     }
 
     return indianVoices[0] || voices[0];
@@ -205,17 +264,21 @@
     if (!clean) return;
 
     const utterance = new SpeechSynthesisUtterance(clean);
-    const selectedVoice = getBestVoice(voiceGender);
+    const selectedVoice = getBestIndianVoice(voiceGender, text);
+    const hasHindi = isHindiContent(text);
+
     if (selectedVoice) {
       utterance.voice = selectedVoice;
-      utterance.lang = selectedVoice.lang || (isHinglishQuery(text) ? "hi-IN" : "en-IN");
+      utterance.lang = selectedVoice.lang || (hasHindi ? "hi-IN" : "en-IN");
+    } else {
+      utterance.lang = hasHindi ? "hi-IN" : "en-IN";
     }
 
     if (voiceGender === "female") {
-      utterance.pitch = 1.25; // Ladki ki aawaaz (sweeter / higher pitch)
-      utterance.rate = 1.0;
+      utterance.pitch = 1.15; // Natural warm Indian female tone
+      utterance.rate = 0.98;
     } else {
-      utterance.pitch = 0.85; // Ladka ki aawaaz (deeper / bass pitch)
+      utterance.pitch = 0.88; // Natural confident Indian male tone
       utterance.rate = 0.95;
     }
 
@@ -389,91 +452,91 @@
   const CLIENT_KNOWLEDGE = [
     // 1. Biotech / Biotechnology Fee Specifically
     {
-      patterns: [/biotech/i, /biotechnology/i],
+      patterns: [/biotech/i, /biotechnology/i, /बायोटेक/i, /बायोटेक्नोलॉजी/i],
       answer: "Goel Institute (GITM) / AKTU me B.Tech Biotechnology (Biotech) ki annual tuition fee ₹78,589 per year hai (UP Govt AFRC dwara strictly regulated). 4 saal ka total tuition fee lagbhag ₹3,14,356 hota hai. University exam fee AKTU online portal par charge karta hai (~₹7,500/year). Eligible students UP Post-Matric Scholarship ke through full fee reimbursement bhi claim kar sakte hain! 💳🎓"
     },
     // 2. Branch & General Fees
     {
-      patterns: [/\b(fee|fees|kharcha|cost|paisa|tuition|charge|charges)\b/i, /kitni fee/i, /fee kitni/i, /fees kitni/i, /kitna lagta/i, /kitna lagega/i],
+      patterns: [/\b(fee|fees|kharcha|cost|paisa|tuition|charge|charges)\b/i, /kitni fee/i, /fee kitni/i, /fees kitni/i, /kitna lagta/i, /kitna lagega/i, /फीस/i, /शुल्क/i, /खर्चा/i, /कितनी फीस/i, /फीस कितनी/i, /पैसा/i],
       answer: "Goel Institute of Technology & Management (GITM), Lucknow official fee structure:\n• B.Tech (Biotech, CSE, AI-ML, DS, Civil, ME): ₹78,589 / year (~₹3,14,356 total for 4 years).\n• MBA: ₹78,589 / year (~₹1,57,178 total for 2 years).\n• Diploma / Polytechnic: ₹30,150 / year (~₹90,450 for 3 years).\n• Pharmacy: B.Pharm ₹78,589/yr; D.Pharm ~₹45,000/yr.\n• Hostel & Mess: ₹65,000 to ₹85,000 / year (4 meals daily).\n• College Bus: ₹18,000 to ₹25,000 / year.\n• Scholarship: UP Post-Matric Scholarship dwara eligible students ko full fee refund milta hai! Helpline: +91-9044068697."
     },
     // 3. Canteen & Cafeteria
     {
-      patterns: [/canteen/i, /cafeteria/i, /khana kaisa/i, /snacks/i],
+      patterns: [/canteen/i, /cafeteria/i, /khana kaisa/i, /snacks/i, /कैंटीन/i, /खाना/i, /नाश्ता/i, /समोसा/i, /चाय/i, /कैफेटेरिया/i],
       answer: "Haa, Goel Institute ki canteen bahut achhi hai! Wahan baith ke aaram se dosto ke sath chill kar sakte ho. Fresh snacks, garam samosa, chai, coffee, sandwiches aur proper thali sab milta hai, aur prices bhi ekdum student pocket-friendly hain! ☕🥪"
     },
     // 4. Hostel & Mess
     {
-      patterns: [/hostel/i, /mess/i, /room/i],
+      patterns: [/hostel/i, /mess/i, /room/i, /हॉस्टल/i, /मेस/i, /कमरा/i, /छात्रावास/i],
       answer: "Goel Institute me boys aur girls ke separate, secure hostels hain. Yahan 24/7 security guards, CCTV surveillance, high-speed Wi-Fi, power backup, study rooms, RO drinking water aur mess facility milti hai. Safe aur comfortable environment rehta hai! 🏢✨"
     },
     // 5. Faculty & HODs
     {
-      patterns: [/cse.*?hod/i, /anita pal/i, /head of computer science/i, /hod.*?cse/i],
+      patterns: [/cse.*?hod/i, /anita pal/i, /head of computer science/i, /hod.*?cse/i, /अनीता पाल/i, /एचओडी/i],
       answer: "Dr. Anita Pal is the Professor and Head of Department (HOD) of Computer Science & Engineering at GITM. She holds a Ph.D. in Computer Science & Engineering from IET Lucknow and specializes in Machine Learning, Advanced Algorithms, and Data Mining."
     },
     {
-      patterns: [/devendra agarwal/i, /dean academics/i, /dean/i],
+      patterns: [/devendra agarwal/i, /dean academics/i, /dean/i, /देवेंद्र अग्रवाल/i, /डीन/i],
       answer: "Dr. Devendra Agarwal is Professor in the Department of Computer Science & Engineering and serves as the Dean of Academics at GITM. He holds B.Tech, M.Tech, and Ph.D. degrees, with expertise in Operating Systems, Distributed Systems, and Software Engineering."
     },
     {
-      patterns: [/faculty.*?cse/i, /cse.*?faculty/i, /professors.*?cse/i, /teachers.*?cse/i],
+      patterns: [/faculty.*?cse/i, /cse.*?faculty/i, /professors.*?cse/i, /teachers.*?cse/i, /फैकल्टी/i, /टीचर/i, /प्रोफेसर/i],
       answer: "Key CSE faculty members include: Dr. Anita Pal (HOD & Professor, Ph.D. IET Lucknow - Machine Learning), Dr. Devendra Agarwal (Dean Academics, Ph.D. - Operating Systems), Dr. Yusuf Perwej (Professor, Ph.D. - Cloud Computing, Cyber Security), Dr. Brijesh Pandey (Assoc. Dean, Ph.D. - Data Structures, Automata), Dr. Deepak Kumar Singh (Professor, Ph.D. - DBMS, Big Data), Dr. Nikhat Akhtar (Professor, Ph.D. - AI), and Mr. Gopal Chowdhury (Head of Data Science, M.Tech - Python & Deep Learning)."
     },
     {
-      patterns: [/placement/i, /package/i, /recruiters/i, /companies/i, /job/i],
+      patterns: [/placement/i, /package/i, /recruiters/i, /companies/i, /job/i, /प्लेसमेंट/i, /नौकरी/i, /पैकेज/i, /जॉब/i],
       answer: "Placements at GITM are strong and active! The Training & Placement Cell (CRC) organizes campus recruitment drives with companies like TCS, Infosys, Wipro, Capgemini, HCL, Cognizant, Tech Mahindra, Paytm, and Byju's. Average packages range from ₹3.5 LPA to ₹4.5 LPA, with highest packages reaching ₹10+ LPA! 💼🚀"
     },
     {
-      patterns: [/attendance/i, /75%/i],
+      patterns: [/attendance/i, /75%/i, /अटेंडेंस/i, /उपस्थिति/i],
       answer: "As per AKTU and college regulations, maintaining a minimum of 75% attendance in all lectures, tutorials, and practicals is mandatory to be eligible for semester examination hall tickets. ⏰📝"
     },
     {
-      patterns: [/ragging/i],
+      patterns: [/ragging/i, /रैगिंग/i],
       answer: "Goel Institute has a strict Zero-Tolerance Anti-Ragging Policy in accordance with Supreme Court and UGC/AICTE regulations. An active Anti-Ragging Committee and Flying Squad ensure complete campus safety for all freshmen. 🛡️👍"
     },
     {
-      patterns: [/wifi/i, /internet/i],
+      patterns: [/wifi/i, /internet/i, /वाईफाई/i, /इंटरनेट/i],
       answer: "Yes, high-speed campus-wide Wi-Fi is available across classrooms, academic blocks, the library, and student hostels for all registered students. 📶"
     },
     {
-      patterns: [/bus/i, /transport/i],
+      patterns: [/bus/i, /transport/i, /बस/i, /ट्रांसपोर्ट/i, /गाड़ी/i],
       answer: "Yes, college bus facility is available covering almost all routes across Lucknow (Charbagh, Alambagh, Gomti Nagar, Polytechnic, Munshipulia, Indira Nagar, Hazratganj, etc.). Bus fees range between ₹18,000 to ₹25,000 per year. 🚌"
     },
     {
-      patterns: [/address/i, /location/i, /kahan hai/i, /reach/i],
+      patterns: [/address/i, /location/i, /kahan hai/i, /reach/i, /कहाँ है/i, /कहा है/i, /पता/i, /लोकेशन/i],
       answer: "Goel Institute is located on Faizabad Road, Near Indira Canal, Anora Kala, Lucknow, Uttar Pradesh – 226028. It is conveniently situated on the Lucknow-Ayodhya National Highway. Helpline: +91-9044068697 / 98."
     },
     {
-      patterns: [/director/i, /principal/i, /jainendra/i],
+      patterns: [/director/i, /principal/i, /jainendra/i, /डायरेक्टर/i, /प्रिंसिपल/i, /जैनेंद्र/i],
       answer: "Prof. (Dr.) Jainendra Singh Verma is the Principal/Director of Goel Institute of Technology and Management (GITM), Lucknow. The Dean of Academics is Dr. Devendra Agarwal."
     },
     {
-      patterns: [/chairman/i, /mahesh kumar/i, /owner/i],
+      patterns: [/chairman/i, /mahesh kumar/i, /owner/i, /चेयरमैन/i, /महेश कुमार/i],
       answer: "Er. Mahesh Kumar Goel is the Chairman and Er. R.P. Goel is the Managing Director of the Goel Group of Institutions."
     },
     {
-      patterns: [/aktu code/i, /code 360/i, /affiliation/i, /about gitm/i, /college kaisa/i],
+      patterns: [/aktu code/i, /code 360/i, /affiliation/i, /about gitm/i, /college kaisa/i, /कॉलेज कैसा/i],
       answer: "Goel Institute of Technology & Management (GITM), Lucknow is approved by AICTE New Delhi and affiliated with Dr. A.P.J. Abdul Kalam Technical University (AKTU, College Code: 360) and BTEUP for Diploma programs."
     },
     {
-      patterns: [/courses/i, /branches/i, /subject/i],
+      patterns: [/courses/i, /branches/i, /subject/i, /कोर्स/i, /ब्रांच/i],
       answer: "GITM offers B.Tech (CSE, AI & Machine Learning, Data Science, Biotechnology, Civil, Mechanical, ECE, Electrical), B.Tech Lateral Entry, MBA (Dual Specialization), M.Tech, and Polytechnic Diploma in Engineering. Pharmacy (B.Pharm, D.Pharm) is also offered on campus under GIPS."
     },
     {
-      patterns: [/admission/i, /apply/i, /eligibility/i, /cutoff/i],
+      patterns: [/admission/i, /apply/i, /eligibility/i, /cutoff/i, /एडमिशन/i, /दाखिला/i, /प्रवेश/i],
       answer: "Admission to B.Tech is through AKTU UPTAC counselling based on JEE Main scores, or direct admission through the institutional merit quota for eligible candidates with 10+2 (PCM min 45% marks, 40% for SC/ST). MBA requires graduation with min 50% marks."
     },
     {
-      patterns: [/scholarship/i, /samaj kalyan/i, /fee waiver/i],
+      patterns: [/scholarship/i, /samaj kalyan/i, /fee waiver/i, /स्कॉलरशिप/i, /छात्रवृत्ति/i, /समाज कल्याण/i],
       answer: "Eligible students are fully assisted to claim UP Government Post-Matric Scholarships (Samaj Kalyan Vibhag) for Gen/OBC/SC/ST/Minority categories for full or partial tuition fee reimbursement, along with Central NSP schemes."
     },
     {
-      patterns: [/python|coding|programmer|dsa|data structure|web dev|react|node|javascript|leetcode|github|machine learning|data science/i],
+      patterns: [/python|coding|programmer|dsa|data structure|web dev|react|node|javascript|leetcode|github|machine learning|data science|कोडिंग|प्रोग्रामिंग/i],
       answer: "Bhai coding aur tech ka scene ekdum sorted hai! 🚀 Pehle Python ya C++ pakdo, roz 1-2 DSA questions LeetCode/GFG pe solve karo, 2 solid web/AI projects banao aur GitHub pe push karo. College ka Coding Club aur hackathons attend karo — placements me high package guaranteed hai! 💻🔥"
     },
     {
-      patterns: [/pass kaise|study tip|exam prep|pyq|quantum|sessional|backlog|carry over|cop|grace/i],
+      patterns: [/pass kaise|study tip|exam prep|pyq|quantum|sessional|backlog|carry over|cop|grace|परीक्षा|एग्जाम|पढ़ाई|पास/i],
       answer: "AKTU exams crack karne ka simple hack: 1. Previous 5-year PYQs (Quantum/class notes) chaan maaro — 70% questions repeat hote hain! 2. Clear headings, formulas aur block diagrams banao. 3. Sessional internal exams (30 marks) me score karo. All the best! 💯📚"
     },
     {
@@ -481,43 +544,43 @@
       answer: "AKTU me SGPA / CGPA se percentage nikalne ka official formula hai: Percentage (%) = (SGPA - 0.75) × 10. Example: Agar 8.0 SGPA hai toh (8.0 - 0.75) × 10 = 72.5% banega! 🎯"
     },
     {
-      patterns: [/fest|goelutsav|cultural fest|event|events|fresher|farewell/i],
+      patterns: [/fest|goelutsav|cultural fest|event|events|fresher|farewell|फेस्ट|गोएलोत्सव|कार्यक्रम/i],
       answer: "Goel Institute me academics ke sath-sath maza bhi poora hai! Annual cultural fest 'GOELUTSAV' me music, dance, celebrity performances aur fashion shows hote hain. Sath hi technical hackathons, coding contests aur annual fresher/farewell parties bhi organize hoti hain! 🎉✨"
     },
     {
-      patterns: [/sport|sports|cricket|football|basketball|volleyball|gym|spardha/i],
+      patterns: [/sport|sports|cricket|football|basketball|volleyball|gym|spardha|खेल|स्पोर्ट्स|क्रिकेट/i],
       answer: "Campus me expansive cricket pitch, football ground, basketball court, volleyball, indoor badminton aur table tennis facilities hain. Har saal inter-college sports meet 'SPARDHA' hoti hai aur fully equipped campus gym bhi available hai! 🏏🏆"
     },
     {
-      patterns: [/club|clubs|coding club|robotics|nss/i],
+      patterns: [/club|clubs|coding club|robotics|nss|क्लब/i],
       answer: "GITM me active student clubs hain: Coding & Algorithm Club, Robotics Wing, Cultural Club, Literary & Debate Society, aur National Service Scheme (NSS). Clubs join karke naye dost banao aur practical skills build karo! 🤖🚀"
     },
     {
-      patterns: [/library|book bank|books|delnet/i],
+      patterns: [/library|book bank|books|delnet|लाइब्रेरी|पुस्तकालय|किताब/i],
       answer: "Central Library me 50,000+ reference books, IEEE/DELNET online research journals aur reading halls hain. Book Bank scheme ke under har student ko semester ki saari text books free issue ki jaati hain! 📖✨"
     },
     {
-      patterns: [/bonafide|character certificate|migration|lost id|duplicate id/i],
+      patterns: [/bonafide|character certificate|migration|lost id|duplicate id|प्रमाण पत्र/i],
       answer: "Bonafide ya Character Certificate ke liye Registrar Office me application do — 24 to 48 hours me verified certificate mil jata hai. ID card kho jane par Proctor office me nominal duplicate fee slip jama karke new ID mil jati hai! 📄"
     },
     {
-      patterns: [/loan|installment|bank loan|vidya lakshmi/i],
+      patterns: [/loan|installment|bank loan|vidya lakshmi|लोन/i],
       answer: "Financial help ke liye accounts office tuition fee ko 2 convenient installments me pay karne ki permission deta hai. Bank education loan ke liye official fee certificate aur bonafide letter provide kiya jata hai! 💳"
     },
     {
-      patterns: [/stress|tension|demotivated|dar|fear|career advice/i],
+      patterns: [/stress|tension|demotivated|dar|fear|career advice|टेंशन|डर/i],
       answer: "Bhai sun, dil se ek baat bata raha hu — kisi bhi college me ho, corporate world me sirf tumhari skills aur problem-solving matter karti hai. Roz 1 ghanta nayi skill seekho, dosto ke sath chill karo aur consistent raho. You got this! 👑🌟"
     },
     {
-      patterns: [/^(hi|hii|hiii|hey|heyy|yo|wassup|hello|namaste|bro)\b/i],
+      patterns: [/^(hi|hii|hiii|hey|heyy|yo|wassup|hello|namaste|bro)\b/i, /^(नमस्ते|नमस्कार|प्रणाम|राम राम|हेलो|हाय|जय श्री राम)/i],
       answer: "Yo! What's up? I'm your AI College Assistant for Goel Institute (GITM), Lucknow! Got questions about fees, courses, canteen, hostel, faculty, or placements? Ask away, I'm here to help! 🎓⚡"
     },
     {
-      patterns: [/^(bye|cya|tata|alvida|good night|see ya)\b/i],
+      patterns: [/^(bye|cya|tata|alvida|good night|see ya)\b/i, /^(अलविदा|बाय|शुभ रात्रि)/i],
       answer: "Catch ya later! Don't forget that 75% attendance rule, have a great day! Hit me up anytime you need campus info! 🚀✨"
     },
     {
-      patterns: [/^(thanks|thank you|ty|tysm|shukriya|mast)\b/i],
+      patterns: [/^(thanks|thank you|ty|tysm|shukriya|mast)\b/i, /^(धन्यवाद|शुक्रिया|थैंक यू)/i],
       answer: "Anytime! Always happy to help with anything regarding Goel Institute! Stay winning! 👑✨"
     }
   ];

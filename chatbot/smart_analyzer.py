@@ -51,12 +51,12 @@ def detect_language(query):
 
 
 def _matches_term(q, terms):
-    """Accurately checks for multi-word phrases or exact token matches."""
+    """Accurately checks for multi-word phrases or exact token matches in English and Devanagari Hindi."""
     q_low = q.lower()
-    tokens = set(re.findall(r"[a-zA-Z0-9+#.-]+", q_low))
+    tokens = set(re.findall(r"[a-zA-Z0-9+#.\u0900-\u097F-]+", q_low))
     for t in terms:
         t_low = t.lower()
-        if " " in t_low:
+        if " " in t_low or any("\u0900" <= ch <= "\u097F" for ch in t_low):
             if t_low in q_low:
                 return True
         else:
@@ -78,18 +78,19 @@ def analyze_and_research(query):
     q = query.lower()
 
     # 1. CANTEEN, CAFETERIA, CAMPUS FOOD & CHILL
-    if _matches_term(q, ["canteen", "cafeteria", "samosa", "chai", "coffee", "snacks", "chill", "hangout", "bunk"]):
+    if _matches_term(q, ["canteen", "cafeteria", "samosa", "chai", "coffee", "snacks", "chill", "hangout", "bunk", "कैंटीन", "खाना", "नाश्ता", "समोसा", "चाय"]):
         return _handle_campus_life(q, lang)
 
     # 2. HOSTEL, MESS, LIVING & SAFETY
-    if _matches_term(q, ["hostel", "mess", "roommate", "warden", "gate pass", "outing", "laundry", "ac room", "non ac room"]):
+    if _matches_term(q, ["hostel", "mess", "roommate", "warden", "gate pass", "outing", "laundry", "ac room", "non ac room", "हॉस्टल", "छात्रावास", "मेस", "कमरा"]):
         return _handle_hostel_mess(q, lang)
 
     # 3. INTERNSHIPS, RESUME & PLACEMENTS
     if _matches_term(q, [
         "internship", "intern", "resume", "cv", "placement", "placements", "job", "jobs",
         "package", "salary", "hiring", "company", "companies", "tcs", "wipro",
-        "infosys", "capgemini", "interview", "off campus", "on campus"
+        "infosys", "capgemini", "interview", "off campus", "on campus",
+        "प्लेसमेंट", "नौकरी", "पैकेज", "कंपनी"
     ]):
         return _handle_career_placements(q, lang)
 
@@ -98,7 +99,8 @@ def analyze_and_research(query):
         "python", "coding", "programmer", "programming", "learn to code", "web dev",
         "web development", "react", "node", "javascript", "dsa", "data structures",
         "algorithm", "algorithms", "c++", "cpp", "java", "html", "css",
-        "machine learning", "data science", "leetcode", "hackerrank", "github", "sql"
+        "machine learning", "data science", "leetcode", "hackerrank", "github", "sql",
+        "कोडिंग", "प्रोग्रामिंग", "पायथन"
     ]):
         return _handle_coding_tech(q, lang)
 
@@ -107,14 +109,16 @@ def analyze_and_research(query):
         "exam", "exams", "study", "padhai", "padhe", "pass", "marks", "sgpa",
         "cgpa", "percentage", "backlog", "backlogs", "carry over", "cop", "sessional",
         "internal", "preparation", "prepare", "notes", "syllabus", "pyq", "grace",
-        "attendance", "shortage"
+        "attendance", "shortage",
+        "परीक्षा", "एग्जाम", "पढ़ाई", "पास", "बैकलॉग"
     ]):
         return _handle_academics_exams(q, lang)
 
     # 6. CAMPUS SPORTS, FEST, CLUBS & EVENTS
     if _matches_term(q, [
         "fest", "events", "goelutsav", "sports", "cricket", "football", "gym",
-        "badminton", "club", "clubs", "coding club", "robotics", "fresher", "farewell"
+        "badminton", "club", "clubs", "coding club", "robotics", "fresher", "farewell",
+        "फेस्ट", "स्पोर्ट्स", "खेल", "जिम", "क्लब"
     ]):
         return _handle_campus_events(q, lang)
 
@@ -123,7 +127,8 @@ def analyze_and_research(query):
         "admission", "admissions", "fee", "fees", "cost", "scholarship",
         "samaj kalyan", "up scholarship", "quota", "lateral entry", "diploma to btech",
         "documents", "eligibility", "cutoff", "biotech", "biotechnology", "kharcha",
-        "paisa", "tuition", "charge", "charges"
+        "paisa", "tuition", "charge", "charges",
+        "फीस", "शुल्क", "खर्चा", "बायोटेक", "बायोटेक्नोलॉजी", "एडमिशन", "प्रवेश", "दाखिला", "स्कॉलरशिप", "छात्रवृत्ति"
     ]):
         return _handle_admissions_fees(q, lang)
 
@@ -131,7 +136,8 @@ def analyze_and_research(query):
     if _matches_term(q, [
         "bonafide", "character certificate", "migration", "id card", "lost id",
         "medical", "application", "leave", "ragging", "complaint", "registrar",
-        "uniform", "dress code", "rule", "rules"
+        "uniform", "dress code", "rule", "rules",
+        "नियम", "यूनिफॉर्म", "ड्रेस", "रैगिंग", "प्रमाण पत्र"
     ]):
         return _handle_admin_rules(q, lang)
 
@@ -267,7 +273,7 @@ def _handle_admissions_fees(q, lang):
     q_low = q.lower()
     
     # Specific branch: Biotech / Biotechnology
-    if "biotech" in q_low or "biotechnology" in q_low:
+    if any(k in q_low for k in ["biotech", "biotechnology", "बायोटेक", "बायोटेक्नोलॉजी"]):
         if lang == "hinglish":
             return (
                 "Goel Institute (GITM) / AKTU me **B.Tech Biotechnology (Biotech)** ki annual tuition fee **₹78,589 per year** hai (UP Government AFRC dwara strictly regulated).\n\n"
@@ -285,7 +291,7 @@ def _handle_admissions_fees(q, lang):
         )
 
     # Specific branch: CSE / AI-ML / Data Science
-    if "cse" in q_low or "computer science" in q_low or "ai" in q_low or "data science" in q_low:
+    if any(k in q_low for k in ["cse", "computer science", "ai", "data science", "सीएसई", "कंप्यूटर"]):
         if lang == "hinglish":
             return (
                 "Goel Institute (GITM) me **B.Tech Computer Science & Engineering (CSE)**, **AI & Machine Learning**, aur **Data Science** ki annual tuition fee **₹78,589 per year** hai (AFRC, UP Govt approved).\n\n"
@@ -298,7 +304,7 @@ def _handle_admissions_fees(q, lang):
         )
 
     # Specific course: MBA
-    if "mba" in q_low or "management" in q_low:
+    if any(k in q_low for k in ["mba", "management", "एमबीए"]):
         if lang == "hinglish":
             return (
                 "GITM Lucknow me 2-year full-time **MBA** ki tuition fee **₹78,589 per year** hai (Total 2 saal ka fee: ₹1,57,178). Dual specializations available hain: Finance, Marketing, HR, IT, and IB. Helpline: +91-9044068697."
@@ -308,11 +314,14 @@ def _handle_admissions_fees(q, lang):
         )
 
     # Specific course: Diploma / Polytechnic
-    if "diploma" in q_low or "polytechnic" in q_low:
+    if any(k in q_low for k in ["diploma", "polytechnic", "डिप्लोमा", "पॉलिटेक्निक"]):
         if lang == "hinglish":
             return (
                 "GITM me 3-year **Polytechnic Diploma** (Civil, Mechanical, Electrical) ki annual tuition fee lagbhag **₹30,150 per year** hai (Total ~₹90,450 for 3 years) as approved by BTEUP."
             )
+        return (
+            "The tuition fee for 3-year **Polytechnic Diploma** engineering courses at GITM is approximately **₹30,150 per year** (~₹90,450 total) as prescribed by BTEUP and UP Government."
+        )
         return (
             "The tuition fee for 3-year **Polytechnic Diploma** engineering courses at GITM is approximately **₹30,150 per year** (~₹90,450 total) as prescribed by BTEUP and UP Government."
         )

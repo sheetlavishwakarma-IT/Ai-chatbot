@@ -46,21 +46,24 @@ GREETING_WORDS = {
     "wassup", "wazzup", "whatsup", "whats up", "what's up", "hello",
     "helloo", "hola", "namaste", "namaskar", "pranam", "pranaam",
     "bro", "bhai", "oye", "sun", "suno", "ram ram", "gm", "good morning",
-    "good afternoon", "good evening", "howdy"
+    "good afternoon", "good evening", "howdy",
+    "नमस्ते", "नमस्कार", "प्रणाम", "राम राम", "हेलो", "हाय"
 }
 
 FAREWELL_WORDS = {
     "bye", "byee", "byeee", "cya", "see ya", "see you", "tata", "alvida",
     "good night", "gn", "peace out", "chalo bye", "ok bye", "bbye", "gtg",
     "got to go", "later", "adios", "chal nikal", "jaa raha hu", "bye bye",
-    "phir milenge", "goodbye"
+    "phir milenge", "goodbye",
+    "अलविदा", "बाय", "टाटा", "फिर मिलेंगे", "शुभ रात्रि"
 }
 
 THANKS_WORDS = {
     "thanks", "thank you", "thanku", "thx", "ty", "tysm", "dhanyawad",
     "shukriya", "bhai mast", "op", "legend", "awesome", "cool", "superb",
     "badiya", "badhiya", "shukriya bhai", "thanks bro", "mast hai",
-    "great", "nice work", "nice", "thank u"
+    "great", "nice work", "nice", "thank u",
+    "धन्यवाद", "शुक्रिया", "बहुत अच्छा", "मस्त", "शानदार", "थैंक यू"
 }
 
 IDENTITY_PATTERNS = [
@@ -104,7 +107,11 @@ CAMPUS_TOPICS = [
             r"\bcanteen\b",
             r"\bhow is the canteen\b",
             r"\bhow is canteen\b",
-            r"\bcafeteria\b"
+            r"\bcafeteria\b",
+            r"कैंटीन",
+            r"कैंटीन कैसी है",
+            r"कैंटीन का खाना",
+            r"नाश्ता"
         ],
         "answer": (
             "Haa, canteen bahut achhi hai! Wahan baith ke aaram se dosto ke sath chill kar sakte ho. "
@@ -119,7 +126,11 @@ CAMPUS_TOPICS = [
             r"\b(kaisa|kaisi)\b.*?\bhostel\b",
             r"\bhostel kaisa h\b",
             r"\bhostel kaisi h\b",
-            r"\bhow is (the )?hostel\b"
+            r"\bhow is (the )?hostel\b",
+            r"हॉस्टल",
+            r"हॉस्टल कैसा है",
+            r"छात्रावास",
+            r"मेस का खाना"
         ],
         "answer": (
             "Hostel kaafi badhiya aur safe hai! Boys aur girls ke liye separate hostels hain jisme "
@@ -134,7 +145,11 @@ CAMPUS_TOPICS = [
             r"\b(kaisa|lagta)\b.*?\bplacement\b",
             r"\bplacement kaisa h\b",
             r"\bhow (are|is) (the )?placement\b",
-            r"\bjob lagti hai kya\b"
+            r"\bjob lagti hai kya\b",
+            r"प्लेसमेंट",
+            r"प्लेसमेंट कैसा है",
+            r"नौकरी कैसी लगती है",
+            r"पैकेज कितना"
         ],
         "answer": (
             "Placement scene kaafi strong hai! Har saal top tech aur core companies recruitment drives "
@@ -246,9 +261,9 @@ CAMPUS_TOPICS = [
 
 
 def _clean_text(text: str) -> str:
-    """Normalize text: lowercase, strip punctuation, collapse duplicate letters."""
+    """Normalize text: lowercase, strip punctuation, collapse duplicate letters while preserving Devanagari."""
     txt = text.lower().strip()
-    txt = re.sub(r"[^\w\s]", " ", txt)
+    txt = re.sub(r"[^0-9A-Za-z\u0900-\u097F\s]", " ", txt)
     txt = re.sub(r"(.)\1{2,}", r"\1\1", txt)
     return " ".join(txt.split())
 
