@@ -93,9 +93,21 @@
       </div>
 
       <div class="chat-input-area">
+        <!-- Voice Controls: Auto-Speak ON/OFF & Ladki/Ladka Voice Switch -->
+        <div class="voice-controls-bar">
+          <button type="button" class="voice-pill active" id="voiceToggleBtn" title="Toggle Auto-Speak (Awaaz on/off)">
+            <span class="voice-icon">🔊</span> Voice: <strong id="voiceStatusText">ON</strong>
+          </button>
+          <button type="button" class="voice-pill voice-gender-pill" id="voiceGenderBtn" title="Click to Switch Voice (Ladki / Ladka)">
+            <span id="voiceGenderIcon">👩</span> Awaaz: <strong id="voiceGenderText">Ladki (Female)</strong>
+          </button>
+          <span class="mic-status-label" id="micStatusLabel" hidden>🔴 Sun raha hu... Boliyen!</span>
+        </div>
+
         <div class="suggested-row" id="suggestedRow"></div>
         <form class="chat-input-form" id="chatForm" autocomplete="off">
-          <input type="text" id="chatInput" placeholder="Type your question here..." maxlength="400" aria-label="Type your question">
+          <input type="text" id="chatInput" placeholder="Type or speak (e.g. Canteen kaisi hai? or Biotech fee?)..." maxlength="400" aria-label="Type your question">
+          <button type="button" class="mic-btn" id="micBtn" title="Bol kar poochein (Microphone Voice Input)" aria-label="Voice input">🎙️</button>
           <button type="button" class="clear-btn" id="clearChatBtn" title="Clear chat">Clear</button>
           <button type="submit" class="send-btn" id="sendBtn" aria-label="Send message">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 11L21 3L13 21L11 13L3 11Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>

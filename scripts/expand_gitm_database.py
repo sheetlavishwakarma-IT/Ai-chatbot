@@ -104,6 +104,18 @@ ALL_GITM_FAQS = [
     # ---- 3. Fee Structure & Payments ----
     {
         "category": "Fees",
+        "question": "What is the fee for B.Tech Biotechnology (Biotech) at GITM Lucknow?",
+        "answer": "The annual tuition fee for B.Tech in Biotechnology (Biotech) at Goel Institute of Technology & Management (GITM) is ₹78,589 per year, regulated by AFRC, UP Government. Total 4-year tuition fee is approximately ₹3,14,356. (University exam fees are billed separately by AKTU at ~₹7,500/year). Eligible candidates can also claim full tuition fee reimbursement through the UP Post-Matric Scholarship.",
+        "keywords": "biotech fee, biotechnology fee, fee kitni h biotech ki, biotech ki fee, btech biotech fees, how much fee for biotech, biotech cost"
+    },
+    {
+        "category": "Fees",
+        "question": "What is the complete fee structure of all courses at Goel Institute (GITM) Lucknow?",
+        "answer": "Goel Institute Fee Structure (AFRC Regulated): 1. B.Tech (All branches including Biotech, CSE, AI-ML, DS, Civil, ME): ₹78,589/year (~₹3.14 Lakhs total). 2. MBA: ₹78,589/year (~₹1.57 Lakhs total). 3. Diploma / Polytechnic: ₹30,150/year (~₹90,450 total). 4. Pharmacy: B.Pharm ₹78,589/yr; D.Pharm ~₹45,000/yr. 5. Hostel: ₹65,000–₹85,000/year (with 4 meals). 6. Bus: ₹18,000–₹25,000/year. Helpline: +91-9044068697.",
+        "keywords": "fee kitni h, fees kitni hai, complete fee structure, college fees, kitna paisa lagta hai, fees details, total fee gitm, all courses fee"
+    },
+    {
+        "category": "Fees",
         "question": "What is the fee structure for B.Tech at GITM Lucknow?",
         "answer": "The annual tuition fee for B.Tech (all branches including CSE, AI-ML, Data Science, Civil, ME) is ₹78,589 per year, regulated by the Admission and Fee Regulatory Committee (AFRC), UP Government. Total 4-year tuition fee is approximately ₹3,14,356. (University exam fees are charged separately by AKTU).",
         "keywords": "btech fee, btech fee structure, gitm btech fees, how much fee for btech, 78589"

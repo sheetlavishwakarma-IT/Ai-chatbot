@@ -4,6 +4,11 @@
    Supports:
    - 3-second thinking animation
    - Dynamic accent colors & Dark/Light mode
+   - Full Voice Chat:
+       * Speech-to-Text (STT) via Microphone button 🎙️ (Bol kar poohein)
+       * Text-to-Speech (TTS) with Ladki (Female) & Ladka (Male) voices 🔊
+       * Voice Toggle ON/OFF & Voice Gender Switcher
+       * Per-message replay speaker button
    - Full backend API integration (Flask / Render / Local)
    - Seamless Client-Side Smart Matcher Fallback for GitHub Pages!
    ========================================================================== */
@@ -18,15 +23,22 @@
   const clearChatBtn = document.getElementById("clearChatBtn");
   const typingIndicator = document.getElementById("typingIndicator");
   const suggestedRow = document.getElementById("suggestedRow");
-  const sidebar = document.getElementById("sidebar");
   const sidebarToggle = document.getElementById("sidebarToggle");
+  const sidebar = document.getElementById("sidebar");
   const popularList = document.getElementById("popularList");
   const noticesList = document.getElementById("noticesList");
   const themeToggle = document.getElementById("themeToggle");
-  const colorDots = document.querySelectorAll(".color-dot");
+  const micBtn = document.getElementById("micBtn");
+  const micStatusLabel = document.getElementById("micStatusLabel");
+  const voiceToggleBtn = document.getElementById("voiceToggleBtn");
+  const voiceStatusText = document.getElementById("voiceStatusText");
+  const voiceGenderBtn = document.getElementById("voiceGenderBtn");
+  const voiceGenderIcon = document.getElementById("voiceGenderIcon");
+  const voiceGenderText = document.getElementById("voiceGenderText");
 
   const DEFAULT_SUGGESTIONS = [
     "Canteen kaisi hai?",
+    "Biotech ki fee kitni hai?",
     "B.Tech ki fees kitni hai?",
     "CSE ke HOD kaun hai?",
     "Hostel kaisa hai?",
@@ -34,49 +46,254 @@
   ];
 
   // ---------------------------------------------------------------------
-  // Theme & Color Switcher Functions
+  // Dynamic Accent Color Palette Switcher
   // ---------------------------------------------------------------------
 
-  const savedTheme = localStorage.getItem("college-bot-theme") || "light";
-  document.documentElement.setAttribute("data-theme", savedTheme);
-  updateThemeIcon(savedTheme);
+  const PALETTES = {
+    purple: { primary: "#7C3AED", light: "#EDE9FE", rgb: "124, 58, 237", glow: "rgba(124, 58, 237, 0.35)", gradient: "linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)" },
+    cyan:   { primary: "#06B6D4", light: "#CFFAFE", rgb: "6, 182, 212", glow: "rgba(6, 182, 212, 0.35)", gradient: "linear-gradient(135deg, #06B6D4 0%, #0891B2 100%)" },
+    emerald:{ primary: "#10B981", light: "#D1FAE5", rgb: "16, 185, 129", glow: "rgba(16, 185, 129, 0.35)", gradient: "linear-gradient(135deg, #10B981 0%, #059669 100%)" },
+    pink:   { primary: "#EC4899", light: "#FCE7F3", rgb: "236, 72, 153", glow: "rgba(236, 72, 153, 0.35)", gradient: "linear-gradient(135deg, #EC4899 0%, #DB2777 100%)" },
+  };
+
+  function applyAccentColor(colorName) {
+    const pal = PALETTES[colorName] || PALETTES.purple;
+    const r = document.documentElement;
+    r.style.setProperty("--primary", pal.primary);
+    r.style.setProperty("--primary-light", pal.light);
+    r.style.setProperty("--primary-rgb", pal.rgb);
+    r.style.setProperty("--primary-glow", pal.glow);
+    r.style.setProperty("--primary-gradient", pal.gradient);
+    document.querySelectorAll(".color-dot").forEach((dot) => {
+      dot.classList.toggle("active", dot.dataset.color === colorName);
+    });
+    localStorage.setItem("gitm_chat_accent_color", colorName);
+  }
+
+  const savedColor = localStorage.getItem("gitm_chat_accent_color") || "purple";
+  applyAccentColor(savedColor);
+
+  document.querySelectorAll(".color-dot").forEach((dot) => {
+    dot.addEventListener("click", () => {
+      applyAccentColor(dot.dataset.color);
+    });
+  });
+
+  // ---------------------------------------------------------------------
+  // Dark / Light Mode Switcher
+  // ---------------------------------------------------------------------
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    if (themeToggle) {
+      themeToggle.textContent = theme === "dark" ? "☀️" : "🌙";
+      themeToggle.title = theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode";
+    }
+    localStorage.setItem("gitm_chat_theme", theme);
+  }
+
+  const savedTheme = localStorage.getItem("gitm_chat_theme") || "light";
+  applyTheme(savedTheme);
 
   if (themeToggle) {
     themeToggle.addEventListener("click", () => {
       const current = document.documentElement.getAttribute("data-theme") || "light";
-      const next = current === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("college-bot-theme", next);
-      updateThemeIcon(next);
+      applyTheme(current === "dark" ? "light" : "dark");
     });
   }
 
-  function updateThemeIcon(theme) {
-    if (themeToggle) {
-      themeToggle.textContent = theme === "dark" ? "☀️" : "🌙";
+  // ---------------------------------------------------------------------
+  // Voice Settings (Auto-speak & Ladki / Ladka voice selector)
+  // ---------------------------------------------------------------------
+
+  let voiceAutoSpeak = localStorage.getItem("gitm_voice_autospeak") !== "false";
+  let voiceGender = localStorage.getItem("gitm_voice_gender") || "female"; // 'female' or 'male'
+
+  function updateVoiceUI() {
+    if (voiceToggleBtn && voiceStatusText) {
+      if (voiceAutoSpeak) {
+        voiceToggleBtn.classList.add("active");
+        voiceStatusText.textContent = "ON";
+      } else {
+        voiceToggleBtn.classList.remove("active");
+        voiceStatusText.textContent = "OFF";
+      }
+    }
+
+    if (voiceGenderBtn && voiceGenderIcon && voiceGenderText) {
+      if (voiceGender === "female") {
+        voiceGenderIcon.textContent = "👩";
+        voiceGenderText.textContent = "Ladki (Female)";
+      } else {
+        voiceGenderIcon.textContent = "👨";
+        voiceGenderText.textContent = "Ladka (Male)";
+      }
     }
   }
 
-  const savedColor = localStorage.getItem("college-bot-color") || "purple";
-  applyAccentColor(savedColor);
-
-  colorDots.forEach((dot) => {
-    dot.addEventListener("click", () => {
-      const color = dot.getAttribute("data-color");
-      applyAccentColor(color);
-      localStorage.setItem("college-bot-color", color);
-    });
-  });
-
-  function applyAccentColor(color) {
-    document.documentElement.setAttribute("data-color", color);
-    colorDots.forEach((dot) => {
-      if (dot.getAttribute("data-color") === color) {
-        dot.classList.add("active");
-      } else {
-        dot.classList.remove("active");
+  if (voiceToggleBtn) {
+    voiceToggleBtn.addEventListener("click", () => {
+      voiceAutoSpeak = !voiceAutoSpeak;
+      localStorage.setItem("gitm_voice_autospeak", voiceAutoSpeak ? "true" : "false");
+      if (!voiceAutoSpeak && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
       }
+      updateVoiceUI();
     });
+  }
+
+  if (voiceGenderBtn) {
+    voiceGenderBtn.addEventListener("click", () => {
+      voiceGender = voiceGender === "female" ? "male" : "female";
+      localStorage.setItem("gitm_voice_gender", voiceGender);
+      updateVoiceUI();
+      const testMsg = voiceGender === "female" 
+        ? "Namaste! Ab main ladki ki aawaaz me bolungi." 
+        : "Hello dost! Ab main ladka ki aawaaz me bolunga.";
+      speakBotResponse(testMsg, true);
+    });
+  }
+
+  updateVoiceUI();
+
+  // ---------------------------------------------------------------------
+  // Text-To-Speech (TTS) Voice Engine
+  // ---------------------------------------------------------------------
+
+  function cleanTextForSpeech(text) {
+    if (!text) return "";
+    return text
+      .replace(/\*\*(.*?)\*\*/g, "$1")
+      .replace(/\*(.*?)\*/g, "$1")
+      .replace(/`([^`]+)`/g, "$1")
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+      .replace(/^[•\-\*]\s+/gm, "")
+      .replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F700}-\u{1F77F}\u{1F780}-\u{1F7FF}\u{1F800}-\u{1F8FF}\u{1F900}-\u{1F9FF}\u{1FA00}-\u{1FA6F}\u{1FA70}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function getBestVoice(gender) {
+    if (!window.speechSynthesis) return null;
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices || !voices.length) return null;
+
+    const lowerGender = gender.toLowerCase();
+    const indianVoices = voices.filter(v => v.lang.includes("hi") || v.lang.includes("IN") || v.lang.includes("hindi"));
+
+    if (lowerGender === "female") {
+      const femaleMatches = [...indianVoices, ...voices].filter(v => 
+        /swara|lekha|zira|female|karen|samantha|victoria|susan|veena|geeta|google हिन्दी|google uk english female/i.test(v.name)
+      );
+      if (femaleMatches.length) return femaleMatches[0];
+    } else {
+      const maleMatches = [...indianVoices, ...voices].filter(v => 
+        /ravi|rishi|david|male|george|alex|daniel|oliver|fred|google uk english male/i.test(v.name)
+      );
+      if (maleMatches.length) return maleMatches[0];
+    }
+
+    return indianVoices[0] || voices[0];
+  }
+
+  function speakBotResponse(text, force = false) {
+    if (!window.speechSynthesis) return;
+    if (!voiceAutoSpeak && !force) return;
+
+    window.speechSynthesis.cancel();
+    const clean = cleanTextForSpeech(text);
+    if (!clean) return;
+
+    const utterance = new SpeechSynthesisUtterance(clean);
+    const selectedVoice = getBestVoice(voiceGender);
+    if (selectedVoice) {
+      utterance.voice = selectedVoice;
+      utterance.lang = selectedVoice.lang || (isHinglishQuery(text) ? "hi-IN" : "en-IN");
+    }
+
+    if (voiceGender === "female") {
+      utterance.pitch = 1.25; // Ladki ki aawaaz (sweeter / higher pitch)
+      utterance.rate = 1.0;
+    } else {
+      utterance.pitch = 0.85; // Ladka ki aawaaz (deeper / bass pitch)
+      utterance.rate = 0.95;
+    }
+
+    window.speechSynthesis.speak(utterance);
+  }
+
+  if (typeof window !== "undefined" && window.speechSynthesis) {
+    window.speechSynthesis.onvoiceschanged = () => {
+      // Voices cache populated
+    };
+  }
+
+  // ---------------------------------------------------------------------
+  // Speech-To-Text (STT) Microphone Voice Input
+  // ---------------------------------------------------------------------
+
+  let recognition = null;
+  let isListening = false;
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = "hi-IN"; // Accurately parses Hindi, Hinglish, & English
+
+    recognition.onstart = function () {
+      isListening = true;
+      if (micBtn) micBtn.classList.add("listening");
+      if (micStatusLabel) micStatusLabel.hidden = false;
+      chatInput.placeholder = "Boliyen, sun raha hu... 🎙️";
+    };
+
+    recognition.onresult = function (event) {
+      if (event.results && event.results[0] && event.results[0][0]) {
+        const transcript = event.results[0][0].transcript;
+        if (transcript && transcript.trim()) {
+          chatInput.value = transcript.trim();
+          chatForm.dispatchEvent(new Event("submit"));
+        }
+      }
+    };
+
+    recognition.onerror = function (event) {
+      console.warn("Speech recognition error:", event.error);
+      stopListening();
+    };
+
+    recognition.onend = function () {
+      stopListening();
+    };
+
+    function stopListening() {
+      isListening = false;
+      if (micBtn) micBtn.classList.remove("listening");
+      if (micStatusLabel) micStatusLabel.hidden = true;
+      chatInput.placeholder = "Type or speak (e.g. Canteen kaisi hai? or Biotech fee?)...";
+    }
+
+    if (micBtn) {
+      micBtn.addEventListener("click", () => {
+        if (isListening) {
+          recognition.stop();
+        } else {
+          try {
+            recognition.start();
+          } catch (e) {
+            console.error("Mic start failed", e);
+          }
+        }
+      });
+    }
+  } else {
+    if (micBtn) {
+      micBtn.addEventListener("click", () => {
+        alert("Voice speech recognition is not supported in this browser. Please use Chrome, Edge, or Safari! 🎙️");
+      });
+    }
   }
 
   // ---------------------------------------------------------------------
@@ -119,13 +336,26 @@
       <div class="avatar bot-avatar">⚡</div>
       <div class="message-content">
         <div class="${bubbleClass}"></div>
-        <div class="msg-time"></div>
+        <div class="msg-footer" style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
+          <span class="msg-time">${formatTime(new Date())}</span>
+          <button type="button" class="speak-msg-btn" title="Listen to this answer in voice" aria-label="Listen">🔊 Speak</button>
+        </div>
       </div>
     `;
     wrapper.querySelector(".bubble").textContent = answer;
-    wrapper.querySelector(".msg-time").textContent = formatTime(new Date());
+    
+    const speakBtn = wrapper.querySelector(".speak-msg-btn");
+    speakBtn.addEventListener("click", () => {
+      speakBotResponse(answer, true);
+    });
+
     chatWindow.appendChild(wrapper);
     scrollToBottom();
+
+    // Auto-speak response in chosen gender voice
+    if (!isError) {
+      speakBotResponse(answer);
+    }
   }
 
   function showTyping() {
@@ -139,7 +369,7 @@
 
   function renderSuggestions(list) {
     suggestedRow.innerHTML = "";
-    list.slice(0, 5).forEach((q) => {
+    list.slice(0, 6).forEach((q) => {
       const chip = document.createElement("button");
       chip.type = "button";
       chip.className = "suggested-chip";
@@ -157,30 +387,27 @@
   // ---------------------------------------------------------------------
 
   const CLIENT_KNOWLEDGE = [
+    // 1. Biotech / Biotechnology Fee Specifically
+    {
+      patterns: [/biotech/i, /biotechnology/i],
+      answer: "Goel Institute (GITM) / AKTU me B.Tech Biotechnology (Biotech) ki annual tuition fee ₹78,589 per year hai (UP Govt AFRC dwara strictly regulated). 4 saal ka total tuition fee lagbhag ₹3,14,356 hota hai. University exam fee AKTU online portal par charge karta hai (~₹7,500/year). Eligible students UP Post-Matric Scholarship ke through full fee reimbursement bhi claim kar sakte hain! 💳🎓"
+    },
+    // 2. Branch & General Fees
+    {
+      patterns: [/\b(fee|fees|kharcha|cost|paisa|tuition|charge|charges)\b/i, /kitni fee/i, /fee kitni/i, /fees kitni/i, /kitna lagta/i, /kitna lagega/i],
+      answer: "Goel Institute of Technology & Management (GITM), Lucknow official fee structure:\n• B.Tech (Biotech, CSE, AI-ML, DS, Civil, ME): ₹78,589 / year (~₹3,14,356 total for 4 years).\n• MBA: ₹78,589 / year (~₹1,57,178 total for 2 years).\n• Diploma / Polytechnic: ₹30,150 / year (~₹90,450 for 3 years).\n• Pharmacy: B.Pharm ₹78,589/yr; D.Pharm ~₹45,000/yr.\n• Hostel & Mess: ₹65,000 to ₹85,000 / year (4 meals daily).\n• College Bus: ₹18,000 to ₹25,000 / year.\n• Scholarship: UP Post-Matric Scholarship dwara eligible students ko full fee refund milta hai! Helpline: +91-9044068697."
+    },
+    // 3. Canteen & Cafeteria
     {
       patterns: [/canteen/i, /cafeteria/i, /khana kaisa/i, /snacks/i],
       answer: "Haa, Goel Institute ki canteen bahut achhi hai! Wahan baith ke aaram se dosto ke sath chill kar sakte ho. Fresh snacks, garam samosa, chai, coffee, sandwiches aur proper thali sab milta hai, aur prices bhi ekdum student pocket-friendly hain! ☕🥪"
     },
+    // 4. Hostel & Mess
     {
       patterns: [/hostel/i, /mess/i, /room/i],
       answer: "Goel Institute me boys aur girls ke separate, secure hostels hain. Yahan 24/7 security guards, CCTV surveillance, high-speed Wi-Fi, power backup, study rooms, RO drinking water aur mess facility milti hai. Safe aur comfortable environment rehta hai! 🏢✨"
     },
-    {
-      patterns: [/b\.?tech.*?fee/i, /fee.*?b\.?tech/i, /engineering.*?fee/i, /fees kitni/i, /fee structure/i],
-      answer: "The annual tuition fee for B.Tech (all branches including CSE, AI-ML, Data Science, Civil, ME) at GITM is ₹78,589 per year, regulated by AFRC, UP Government. Total 4-year tuition fee is approximately ₹3,14,356. (University exam fees are charged separately by AKTU)."
-    },
-    {
-      patterns: [/mba.*?fee/i, /fee.*?mba/i],
-      answer: "The tuition fee for the 2-year MBA program at GITM Lucknow is ₹78,589 per year (₹1,57,178 total for 2 years) as regulated by the AFRC / UP State Government."
-    },
-    {
-      patterns: [/diploma.*?fee/i, /polytechnic.*?fee/i],
-      answer: "The tuition fee for 3-year Diploma / Polytechnic engineering courses at GITM is approximately ₹30,150 per year (~₹90,450 total) as prescribed by BTEUP/State Government norms."
-    },
-    {
-      patterns: [/pharmacy.*?fee/i, /b\.?pharm/i, /d\.?pharm/i],
-      answer: "Under the Goel Group (GIPS): B.Pharm tuition fee is ₹78,589 per year (4 years), and D.Pharm is approximately ₹45,000 per year (2 years)."
-    },
+    // 5. Faculty & HODs
     {
       patterns: [/cse.*?hod/i, /anita pal/i, /head of computer science/i, /hod.*?cse/i],
       answer: "Dr. Anita Pal is the Professor and Head of Department (HOD) of Computer Science & Engineering at GITM. She holds a Ph.D. in Computer Science & Engineering from IET Lucknow and specializes in Machine Learning, Advanced Algorithms, and Data Mining."
@@ -192,18 +419,6 @@
     {
       patterns: [/faculty.*?cse/i, /cse.*?faculty/i, /professors.*?cse/i, /teachers.*?cse/i],
       answer: "Key CSE faculty members include: Dr. Anita Pal (HOD & Professor, Ph.D. IET Lucknow - Machine Learning), Dr. Devendra Agarwal (Dean Academics, Ph.D. - Operating Systems), Dr. Yusuf Perwej (Professor, Ph.D. - Cloud Computing, Cyber Security), Dr. Brijesh Pandey (Assoc. Dean, Ph.D. - Data Structures, Automata), Dr. Deepak Kumar Singh (Professor, Ph.D. - DBMS, Big Data), Dr. Nikhat Akhtar (Professor, Ph.D. - AI), and Mr. Gopal Chowdhury (Head of Data Science, M.Tech - Python & Deep Learning)."
-    },
-    {
-      patterns: [/mba.*?faculty/i, /faculty.*?mba/i, /jyoti agarwal/i, /mba.*?hod/i],
-      answer: "Dr. Jyoti Agarwal is Associate Professor & HOD of the MBA Department (Ph.D., Marketing Management). Prominent MBA faculty include Dr. Taru Gupta (Finance), Dr. Surendra Kumar (HRM), and Mr. Shadab Siddiqui (Business Analytics & International Business)."
-    },
-    {
-      patterns: [/civil.*?faculty/i, /civil.*?hod/i, /raj kumar gupta/i],
-      answer: "In Civil Engineering: Mr. Raj Kumar Gupta is HOD & Associate Professor (M.Tech - Structural Analysis), Dr. Manish Kumar Agarwal is Professor (Ph.D. - Geotechnical Engg), and Dr. Deepika Singh is Associate Professor (Ph.D. - Environmental Engg)."
-    },
-    {
-      patterns: [/mechanical.*?faculty/i, /mechanical.*?hod/i, /shiv kumar tripathi/i],
-      answer: "In Mechanical Engineering: Mr. Shiv Kumar Tripathi is Head of Department (M.Tech - Thermodynamics, Heat & Mass Transfer), Dr. Rati Saluja is Professor (Ph.D. - Manufacturing Science & CAD/CAM), and Mr. Ashish Kumar Srivastava is Assistant Professor (M.Tech - Fluid Mechanics)."
     },
     {
       patterns: [/placement/i, /package/i, /recruiters/i, /companies/i, /job/i],
@@ -243,7 +458,7 @@
     },
     {
       patterns: [/courses/i, /branches/i, /subject/i],
-      answer: "GITM offers B.Tech (CSE, AI & Machine Learning, Data Science, Civil, Mechanical, ECE, Electrical), B.Tech Lateral Entry, MBA (Dual Specialization), M.Tech, and Polytechnic Diploma in Engineering. Pharmacy (B.Pharm, D.Pharm) is also offered on campus under GIPS."
+      answer: "GITM offers B.Tech (CSE, AI & Machine Learning, Data Science, Biotechnology, Civil, Mechanical, ECE, Electrical), B.Tech Lateral Entry, MBA (Dual Specialization), M.Tech, and Polytechnic Diploma in Engineering. Pharmacy (B.Pharm, D.Pharm) is also offered on campus under GIPS."
     },
     {
       patterns: [/admission/i, /apply/i, /eligibility/i, /cutoff/i],
@@ -308,7 +523,7 @@
   ];
 
   function isHinglishQuery(text) {
-    const hinglishMarkers = ["hai", "kya", "kaise", "batao", "bhai", "yaar", "karo", "hoga", "mera", "mujhe", "kuch", "mast", "chill", "accha", "acchi", "sahi", "badhiya", "tension"];
+    const hinglishMarkers = ["hai", "kya", "kaise", "batao", "bhai", "yaar", "karo", "hoga", "mera", "mujhe", "kuch", "mast", "chill", "accha", "acchi", "sahi", "badhiya", "tension", "wali", "wala", "kitni", "kitna"];
     const lower = text.toLowerCase();
     return hinglishMarkers.some((m) => lower.includes(m)) || /[\u0900-\u097F]/.test(text);
   }
@@ -341,7 +556,7 @@
   // ---------------------------------------------------------------------
 
   async function sendMessage(text) {
-    const trimmed = text.trim();
+    const trimmed = (text || "").trim();
     if (!trimmed) return;
 
     appendUserMessage(trimmed);
@@ -398,31 +613,46 @@
     }
   });
 
-  // ---------------------------------------------------------------------
-  // Clear chat
-  // ---------------------------------------------------------------------
-
   clearChatBtn.addEventListener("click", () => {
-    chatWindow.innerHTML = "";
-    appendBotMessage(
-      "Chat cleared! 🧹 Canteen, hostel, fees, exams ya placements se juda koi bhi sawal pooch sakte ho!"
-    );
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    chatWindow.innerHTML = `
+      <div class="message bot-message">
+        <div class="avatar bot-avatar">⚡</div>
+        <div class="message-content">
+          <div class="bubble">
+            Chat cleared! 👋 Main hu aapka <b>AI College Assistant</b> for Goel Institute (GITM), Lucknow. Canteen, hostel, admissions, B.Tech/Biotech/MBA fees, faculty ya placements se juda koi bhi sawal pucho — main bol kar bhi jawab dunga! 🎓✨
+          </div>
+          <div class="msg-footer" style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
+            <span class="msg-time">${formatTime(new Date())}</span>
+            <button type="button" class="speak-msg-btn" title="Listen in voice" aria-label="Listen">🔊 Speak</button>
+          </div>
+        </div>
+      </div>
+    `;
+    const initialSpeakBtn = chatWindow.querySelector(".speak-msg-btn");
+    if (initialSpeakBtn) {
+      initialSpeakBtn.addEventListener("click", () => {
+        speakBotResponse("Chat cleared! Main hu aapka AI College Assistant for Goel Institute Lucknow. Kuch bhi puchiye, main bol kar bhi jawab dunga!", true);
+      });
+    }
   });
 
   // ---------------------------------------------------------------------
-  // Sidebar category buttons
+  // Category filter / navigation (sidebar items)
   // ---------------------------------------------------------------------
 
-  document.querySelectorAll(".nav-item").forEach((item) => {
-    item.addEventListener("click", () => {
-      document.querySelectorAll(".nav-item").forEach((i) => i.classList.remove("active"));
-      item.classList.add("active");
+  sidebar.querySelectorAll(".nav-item").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      sidebar.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
 
-      const category = item.getAttribute("data-category");
+      const category = btn.dataset.category;
       if (category) {
-        sendMessage(`Tell me about ${category}`);
+        chatInput.value = `Tell me about ${category}`;
+        chatForm.dispatchEvent(new Event("submit"));
       }
-      if (window.innerWidth <= 820) {
+
+      if (window.innerWidth <= 900) {
         sidebar.classList.remove("open");
       }
     });
@@ -494,6 +724,15 @@
   document.querySelectorAll("[data-time]").forEach((el) => {
     el.textContent = formatTime(new Date());
   });
+
+  // Attach speak listener to initial welcome message
+  const initialSpeak = chatWindow.querySelector(".speak-msg-btn");
+  if (initialSpeak) {
+    initialSpeak.addEventListener("click", () => {
+      const bubble = chatWindow.querySelector(".bubble");
+      if (bubble) speakBotResponse(bubble.textContent, true);
+    });
+  }
 
   chatInput.focus();
 })();

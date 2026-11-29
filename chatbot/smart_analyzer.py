@@ -122,7 +122,8 @@ def analyze_and_research(query):
     if _matches_term(q, [
         "admission", "admissions", "fee", "fees", "cost", "scholarship",
         "samaj kalyan", "up scholarship", "quota", "lateral entry", "diploma to btech",
-        "documents", "eligibility", "cutoff"
+        "documents", "eligibility", "cutoff", "biotech", "biotechnology", "kharcha",
+        "paisa", "tuition", "charge", "charges"
     ]):
         return _handle_admissions_fees(q, lang)
 
@@ -263,22 +264,79 @@ def _handle_campus_events(q, lang):
 
 
 def _handle_admissions_fees(q, lang):
+    q_low = q.lower()
+    
+    # Specific branch: Biotech / Biotechnology
+    if "biotech" in q_low or "biotechnology" in q_low:
+        if lang == "hinglish":
+            return (
+                "Goel Institute (GITM) / AKTU me **B.Tech Biotechnology (Biotech)** ki annual tuition fee **₹78,589 per year** hai (UP Government AFRC dwara strictly regulated).\n\n"
+                "• 💳 **Total 4-Year Tuition Fee:** ₹3,14,356 (~₹78,589 × 4 saal).\n"
+                "• 📝 **University Exam Fee:** AKTU dwara lagbhag ₹7,500 per year exam portal par online charge ki jaati hai.\n"
+                "• 💰 **Scholarship Benefit:** Agar aap UP Domicile student hain (General EWS/OBC/SC/ST/Minority) aur family income limit me aati hai, toh UP Post-Matric Scholarship (Samaj Kalyan) ke through poori tuition fee refund mil sakti hai!\n"
+                "• 📞 **Admission Enquiry:** +91-9044068697 / +91-9044068698."
+            )
+        return (
+            "The annual tuition fee for **B.Tech in Biotechnology (Biotech)** at Goel Institute of Technology & Management (GITM), Lucknow is **₹78,589 per year**, as regulated by the Admission and Fee Regulatory Committee (AFRC), UP State Government.\n\n"
+            "• **Total 4-Year Tuition Cost:** Approximately ₹3,14,356.\n"
+            "• **University Exam Fees:** Billed separately by AKTU (~₹7,500/year) via the university portal.\n"
+            "• **UP Government Scholarship:** Eligible candidates under SC/ST/OBC/General-EWS categories can receive full fee reimbursement via the UP Post-Matric Scholarship scheme (scholarship.up.gov.in).\n"
+            "• **Admission Helpline:** +91-9044068697 / info@goel.edu.in."
+        )
+
+    # Specific branch: CSE / AI-ML / Data Science
+    if "cse" in q_low or "computer science" in q_low or "ai" in q_low or "data science" in q_low:
+        if lang == "hinglish":
+            return (
+                "Goel Institute (GITM) me **B.Tech Computer Science & Engineering (CSE)**, **AI & Machine Learning**, aur **Data Science** ki annual tuition fee **₹78,589 per year** hai (AFRC, UP Govt approved).\n\n"
+                "• 💳 4 saal ka total tuition fee lagbhag ₹3,14,356 hota hai.\n"
+                "• 💰 UP Post-Matric Scholarship (Samaj Kalyan) ke through eligible students ko fee reimbursement milta hai.\n"
+                "• 📞 Direct admission aur counseling enquiry: +91-9044068697."
+            )
+        return (
+            "The annual tuition fee for **B.Tech in Computer Science & Engineering (CSE)**, **AI & ML**, and **Data Science** at GITM is **₹78,589 per year** (~₹3,14,356 total for 4 years) as regulated by AFRC, UP Government."
+        )
+
+    # Specific course: MBA
+    if "mba" in q_low or "management" in q_low:
+        if lang == "hinglish":
+            return (
+                "GITM Lucknow me 2-year full-time **MBA** ki tuition fee **₹78,589 per year** hai (Total 2 saal ka fee: ₹1,57,178). Dual specializations available hain: Finance, Marketing, HR, IT, and IB. Helpline: +91-9044068697."
+            )
+        return (
+            "The annual tuition fee for the **2-year MBA program** at GITM Lucknow is **₹78,589 per year** (Total ₹1,57,178 for 2 years) as regulated by AFRC / UP State Government."
+        )
+
+    # Specific course: Diploma / Polytechnic
+    if "diploma" in q_low or "polytechnic" in q_low:
+        if lang == "hinglish":
+            return (
+                "GITM me 3-year **Polytechnic Diploma** (Civil, Mechanical, Electrical) ki annual tuition fee lagbhag **₹30,150 per year** hai (Total ~₹90,450 for 3 years) as approved by BTEUP."
+            )
+        return (
+            "The tuition fee for 3-year **Polytechnic Diploma** engineering courses at GITM is approximately **₹30,150 per year** (~₹90,450 total) as prescribed by BTEUP and UP Government."
+        )
+
+    # General / All Courses Fee Breakdown
     if lang == "hinglish":
         return (
-            "Admissions aur Fees se juda poora official data ye raha:\n\n"
-            "• 💳 **B.Tech Tuition Fee:** ₹78,589 per year (AFRC, UP Govt dwara approved) sabhi branches ke liye (CSE, AI-ML, Data Science, Civil, Mechanical). 4 saal ka total ~₹3,14,356 tuition fee hota hai.\n"
-            "• 🎓 **MBA Tuition Fee:** ₹78,589 per year (Total ~₹1,57,178 for 2 years).\n"
-            "• 📜 **Polytechnic / Diploma:** Approximately ₹30,150 per year.\n"
-            "• 💰 **UP Govt Scholarship (Samaj Kalyan):** Eligible SC/ST/OBC/General EWS students UP Scholarship portal (`scholarship.up.gov.in`) par apply karke apni poori tuition fee refund pa sakte hain!\n"
-            "• 📝 **Admission Process:** Direct admission 10+2 PCM marks ke basis par aur AKTU UPTAC / JEE Main counseling ke through hota hai. Helpline: +91-9044068697. 🏛️"
+            "Goel Institute of Technology & Management (GITM), Lucknow ka official fee structure:\n\n"
+            "• 💳 **B.Tech (Biotech, CSE, AI-ML, Data Science, Civil, ME):** ₹78,589 / year (~₹3,14,356 total for 4 years).\n"
+            "• 🎓 **MBA (Dual Specialization):** ₹78,589 / year (~₹1,57,178 total for 2 years).\n"
+            "• 📜 **Diploma / Polytechnic:** Approximately ₹30,150 / year (~₹90,450 total for 3 years).\n"
+            "• 💊 **Pharmacy (GIPS):** B.Pharm ₹78,589/year; D.Pharm ~₹45,000/year.\n"
+            "• 🏢 **Hostel & Mess:** ₹65,000 se ₹85,000 / year (includes 4 vegetarian meals, Wi-Fi, electricity).\n"
+            "• 🚌 **College Bus:** ₹18,000 se ₹25,000 / year (Lucknow city routes).\n"
+            "• 💰 **Scholarship:** UP Govt Post-Matric Scholarship (Samaj Kalyan) ke through eligible students ko full fee refund milta hai! Helpline: +91-9044068697."
         )
     return (
         "Official Admissions & Fee Structure for GITM Lucknow:\n\n"
-        "• **B.Tech Tuition Fee:** ₹78,589 per year (regulated by AFRC, UP State Government) across all engineering disciplines.\n"
-        "• **MBA Program Fee:** ₹78,589 per year for the 2-year full-time curriculum.\n"
+        "• **B.Tech (All branches including Biotech, CSE, AI-ML, Data Science, Civil, ME):** ₹78,589 per year (regulated by AFRC, UP State Government).\n"
+        "• **MBA Program:** ₹78,589 per year for the 2-year full-time curriculum.\n"
         "• **Polytechnic Diploma:** Approximately ₹30,150 per year approved by BTEUP.\n"
-        "• **UP Government Post-Matric Scholarship:** Eligible candidates can receive fee reimbursement under Samaj Kalyan Vibhag guidelines via `scholarship.up.gov.in`.\n"
-        "• **Admission Modes:** Through AKTU UPTAC Counseling (based on JEE Main ranks) or direct institutional admission based on 10+2 merit. Helpline: +91-9044068697."
+        "• **Hostel & Mess:** ₹65,000 to ₹85,000 per year (boarding, lodging, Wi-Fi, 4 daily meals).\n"
+        "• **UP Government Scholarship:** Eligible candidates under SC/ST/OBC/General-EWS receive fee reimbursement via `scholarship.up.gov.in`.\n"
+        "• **Helpline:** +91-9044068697 / info@goel.edu.in."
     )
 
 
