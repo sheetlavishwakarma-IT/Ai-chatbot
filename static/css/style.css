@@ -301,6 +301,27 @@ ul { list-style: none; margin: 0; padding: 0; }
   background: linear-gradient(135deg, #059669 0%, #047857 100%);
 }
 
+.ppt-download-btn {
+  background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 20px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+}
+.ppt-download-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+  background: linear-gradient(135deg, #4F46E5 0%, #4338CA 100%);
+}
+
 .report-btn {
   color: #fff;
   text-decoration: none;
@@ -434,6 +455,20 @@ ul { list-style: none; margin: 0; padding: 0; }
 .sidebar-download-btn.pdf-btn-alt:hover {
   background: #D97706;
   color: #fff;
+}
+.sidebar-download-btn.ppt-btn-alt {
+  background: #EEF2FF;
+  color: #4338CA;
+  border: 1px solid #C7D2FE;
+}
+.sidebar-download-btn.ppt-btn-alt:hover {
+  background: #6366F1;
+  color: #fff;
+}
+[data-theme="dark"] .sidebar-download-btn.ppt-btn-alt {
+  background: rgba(99, 102, 241, 0.15);
+  color: #A5B4FC;
+  border-color: rgba(99, 102, 241, 0.35);
 }
 
 .sidebar-footer p {
@@ -758,6 +793,16 @@ ul { list-style: none; margin: 0; padding: 0; }
 .zip-action-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 5px 15px rgba(16, 185, 129, 0.45);
+}
+
+.ppt-action-btn {
+  background: linear-gradient(135deg, #6366F1, #4F46E5);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(99, 102, 241, 0.3);
+}
+.ppt-action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(99, 102, 241, 0.45);
 }
 
 .pdf-action-btn {

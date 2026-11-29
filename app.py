@@ -62,6 +62,15 @@ def create_app():
             return send_file(zip_path, as_attachment=True, download_name="GITM_College_Chatbot_Project_Complete.zip")
         return jsonify({"success": False, "error": "Zip file not found."}), 404
 
+    # ---- Download Project Presentation PPTX ---------------------------------
+    @app.route("/download/presentation")
+    def download_presentation():
+        from flask import send_file
+        pptx_path = os.path.join(os.path.abspath(os.path.dirname(__file__)), "GITM_College_Chatbot_Presentation.pptx")
+        if os.path.exists(pptx_path):
+            return send_file(pptx_path, as_attachment=True, download_name="GITM_College_Chatbot_Presentation.pptx")
+        return jsonify({"success": False, "error": "Presentation file not found."}), 404
+
     # ---- Friendly error handlers ----------------------------------------------
     @app.errorhandler(404)
     def not_found(e):
