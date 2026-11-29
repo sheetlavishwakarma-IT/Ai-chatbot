@@ -1,0 +1,88 @@
+================================================================================
+   GOEL INSTITUTE OF TECHNOLOGY & MANAGEMENT (GITM), LUCKNOW
+   AI COLLEGE ASSISTANT CHATBOT — SUBMISSION & RUNNING GUIDE
+================================================================================
+
+Project Overview:
+A full-stack, NLP-powered college assistant chatbot with real Goel Institute
+(GITM Lucknow, AKTU Code 360) data, fee structures, faculty profiles,
+experiential campus queries, and secure Admin Portal with Email OTP verification.
+
+--------------------------------------------------------------------------------
+OPTION 1: THE EASIEST 1-CLICK METHOD (RECOMMENDED)
+--------------------------------------------------------------------------------
+
+ON WINDOWS:
+  1. Simply double-click "run_windows.bat".
+  2. It will automatically check Python, create the environment, install
+     dependencies, and open http://127.0.0.1:5001 directly in your browser!
+
+ON MAC / LINUX:
+  1. Open Terminal in this folder.
+  2. Run:
+     ./run_mac_linux.sh
+  3. It will start the server and open the chatbot automatically!
+
+--------------------------------------------------------------------------------
+OPTION 2: MANUAL RUN (IN TERMINAL / VS CODE)
+--------------------------------------------------------------------------------
+
+STEP 1: Open Terminal in this project folder:
+  cd "path/to/this/folder"
+
+STEP 2: Create & activate virtual environment:
+  - On Windows:
+      python -m venv venv
+      venv\Scripts\activate
+  - On Mac / Linux:
+      python3 -m venv venv
+      source venv/bin/activate
+
+STEP 3: Install dependencies:
+  pip install -r requirements.txt
+
+STEP 4: Run the application:
+  python app.py
+
+STEP 5: Open in your browser:
+  - Student Chatbot:  http://127.0.0.1:5001
+  - Admin Portal:     http://127.0.0.1:5001/admin/login
+  - Research PDF:     http://127.0.0.1:5001/download/research-report
+
+--------------------------------------------------------------------------------
+ADMIN LOGIN & OTP FLOW
+--------------------------------------------------------------------------------
+- Default login credentials (if using Password Login):
+    Username: admin
+    Password: admin123
+- Email OTP verification & Password Creation:
+    1. Go to http://127.0.0.1:5001/admin/login
+    2. Enter your Email ID.
+    3. An OTP is generated (sent to your email if SMTP credentials are in .env;
+       during local testing, it is also displayed on the screen for instant testing).
+    4. Verify OTP and create your secure password!
+
+--------------------------------------------------------------------------------
+WHAT IS INCLUDED IN THIS ZIP:
+--------------------------------------------------------------------------------
+1. Source Code:
+   - app.py (Application entry point)
+   - chatbot/ (TF-IDF NLP engine, response engine, conversational layer)
+   - routes/ (Admin OTP, Chat, FAQ CRUD, Notices, Dashboard)
+   - models/ (Admin, EmailOTP, FAQ, Notices, Chat History)
+   - services/ (email_service.py with professional HTML template)
+   - templates/ (Student chat UI, Admin pages)
+   - static/ (Styles, JS logic, official Goel Institute logo)
+2. Pre-Seeded Database:
+   - database/college.db (Pre-loaded with 38 Goel Institute FAQs, notices, admin)
+3. Research Report (PDF):
+   - GITM_Lucknow_Complete_Research_Report.pdf (Full printed research report)
+4. Runner Scripts:
+   - run_windows.bat (Windows 1-click launcher)
+   - run_mac_linux.sh (Mac/Linux 1-click launcher)
+5. Documentation:
+   - README.md, VIVA_GUIDE.md, TEAM_RESPONSIBILITIES.md
+
+================================================================================
+Developed for Goel Institute of Technology & Management (GITM), Lucknow
+================================================================================
